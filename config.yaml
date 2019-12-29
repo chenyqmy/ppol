@@ -1,0 +1,110 @@
+general:
+    waveform_data:                                            # MUST CONTAIN 2 or 3 ORTHOGONAL COMPONENT DATA IN DESIRED UNIT (e.g. DISPLACEMENT)
+      data_folder: '/home/scholz/Desktop/test_data/*/processed'   # retrieves als files containing `file_pattern`, also in sub-folders
+      file_pattern: '*'                                       # all files matching files will be attempted to be read as seismological files. Wildcards allowed.
+    station:                                                  # don't use wildcards
+      network_ID: 'YV'
+      station_ID: 'RR29'
+      channel_ID: '00'
+      latitude:  -24.9657
+      longitude:  51.7488
+      elevation: -4829.0                                      # in meter (positive for upwards)
+    components:
+      Z_comp: 'BHZ'                                           # set to `False` if you wish to not include the vertical component at all (`None` will not be understood)
+      N_comp: 'BH1'                                           # Obligatory: specify component code for component oriented 90° counter clock-wise to `E_comp'
+      E_comp: 'BH2'                                           # Obligatory: specify component code for component oriented 90° clock-wise to `N_comp'
+    catalog_file: '/home/scholz/Desktop/test_data/EVENTS-INFO/catalog.ml'                               # catalog file that Obspy understands
+    output_dir: '/home/scholz/Drive/JOHNS_WORK/programming/python/Ppol/results_ppol'      # folder must exist (content is not deleted, but files of same naming will be overwritten)
+    saveplots_ppol_individual: False                          # `True` increases computation costs significantly (times ~10)
+
+
+phase:                                                        # all phases will be processed (if theoretically they appear for station / event / v_model)
+    v_model:    'iasp91'
+    phase_list: ['P','p', 'PKP','PKIKP','Pdiff', 'Pn', 'Pg']   
+
+
+pre_processing:                                               # apply in that order, before trimming to Ppol-window (depending on `presets` and `offsets`)
+    linear: True
+    demean: True
+    taper: 
+      max_percentage: 0.02
+      options: {'type': 'hann', 'side':'both'}                # passed as dictionary to Obspy's taper function
+      
+
+measurement:
+  filters:                                                    # `options` are passed as dictionary to Obspy's filter function, chose `type` accordingly. Discriptive `string` use less than 20 characters
+     num1:
+       type:   'bandpass'
+       options: {'freqmin':0.03, 'freqmax':0.07, 'corners':3, 'zerophase':True}
+       string: '0.03-0.07Hz'
+     num2:
+       type:   'bandpass'
+       options: {'freqmin':0.03, 'freqmax':0.09, 'corners':3, 'zerophase':True}
+       string: '0.03-0.09Hz'
+     num3:
+       type:   'bandpass'
+       options: {'freqmin':0.03, 'freqmax':0.12, 'corners':3, 'zerophase':True}
+       string: '0.03-0.12Hz'
+     num4:
+       type:   'bandpass'
+       options: {'freqmin':0.03, 'freqmax':0.20, 'corners':3, 'zerophase':True}
+       string: '0.03-0.20Hz'
+     num5:
+       type:   'bandpass'
+       options: {'freqmin':0.05, 'freqmax':0.07, 'corners':3, 'zerophase':True}
+       string: '0.05-0.07Hz'
+     num6:
+       type:   'bandpass'
+       options: {'freqmin':0.05, 'freqmax':0.09, 'corners':3, 'zerophase':True}
+       string: '0.05-0.09Hz'
+     num7:
+       type:   'bandpass'
+       options: {'freqmin':0.05, 'freqmax':0.12, 'corners':3, 'zerophase':True}
+       string: '0.05-0.12Hz'
+     num8:
+       type:   'bandpass'
+       options: {'freqmin':0.05, 'freqmax':0.20, 'corners':3, 'zerophase':True}
+       string: '0.05-0.20Hz'
+     num9:
+       type:   'bandpass'
+       options: {'freqmin':0.07, 'freqmax':0.09, 'corners':3, 'zerophase':True}
+       string: '0.07-0.09Hz'
+     num10:
+       type:   'bandpass'
+       options: {'freqmin':0.07, 'freqmax':0.12, 'corners':3, 'zerophase':True}
+       string: '0.07-0.12Hz'
+     num11:
+       type:   'bandpass'
+       options: {'freqmin':0.07, 'freqmax':0.20, 'corners':3, 'zerophase':True}
+       string: '0.07-0.20Hz'
+     num12:
+       type:   'bandpass'
+       options: {'freqmin':0.09, 'freqmax':0.12, 'corners':3, 'zerophase':True}
+       string: '0.09-0.12Hz'
+     num13:
+       type:   'bandpass'
+       options: {'freqmin':0.09, 'freqmax':0.20, 'corners':3, 'zerophase':True}
+       string: '0.09-0.20Hz'
+     num14:
+       type:   'bandpass'
+       options: {'freqmin':0.13, 'freqmax':0.20, 'corners':3, 'zerophase':True}
+       string: '0.13-0.20Hz'
+
+  presets: [20]       # provide as list, each combination will be run
+  offsets: [40]       # provide as list, each combination will be run
+
+
+statistics:        # will only be used to add statistics at end and therewith create station orientation plot
+  conditions:
+    INC_2D:  '<85'
+    INC_3D:  '<85'
+    SNR_HOR: '>=200'
+    SNR_RZp: '>=100'
+    POL_HOR: '>=0.9'
+    POL_RZp: '>=0.97'
+    POL_3D:  '>=0.97'
+  culling: True
+  sigmas:
+    mean:  2
+    median: 2
+    fit: 2
