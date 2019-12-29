@@ -1,4 +1,4 @@
-#!/usr/bin/env ipython
+#!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
 #-----------------------------------------------------------------------
@@ -1847,12 +1847,12 @@ if __name__ == "__main__":
 
 
     ## RUN THE MAIN SHOW
-    #ppol_main()
+    ppol_main()
 
 
     ## ONLY RUN EVALUATION OF PPOL-CALCULATIONS BASED ON STATISTICS SECTION IN CONFIG FILE AND SAVE STATION ORIENTATION PLOT
-    input_file = '/home/scholz/Desktop/ppol_test/results_ppol/YV.RR29.00_ppol_results_all.txt'
-    ppol_eval(input_file)
+    #input_file = '/home/scholz/Desktop/ppol_test/results_ppol/YV.RR29.00_ppol_results_all.txt'
+    #ppol_eval(input_file)
 
 
     #st=read()
