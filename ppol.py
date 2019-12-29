@@ -120,7 +120,8 @@ def get_files(this, pattern='*'):
 def read_config(config_file=os.path.join( os.path.dirname(__file__), 'config.yaml')):
 
     """
-    #check: https://github.com/yaml/pyyaml/wiki/PyYAML-yaml.load(input)-Deprecation
+    Read yaml config file via `full_load`. Details in:
+    https://github.com/yaml/pyyaml/wiki/PyYAML-yaml.load(input)-Deprecation
     """
 
     with open(config_file, 'r') as yamlfile:
@@ -315,68 +316,59 @@ def rotate_2D(comp_1, comp_2, angle, clockwise=False):
 def unit_vector(vec):
 
     """ 
-    Returns the unit vector of the vector.  
+    Returns the unit vector of the vector (=array).  
     """
 
     return vec / np.linalg.norm(vec)
-def circ_stat(*angles):
+def circ_stat(*angles, axis = None):
 
     """
-    The arithmetic mean is not always appropriate for angles.
-    For this, polar angles are converted to cartesian corrdinates, the arithmetic mean
-    is then calculated, the result converted back to polar coordinates.
-    This angle is a reasonable mean of the input angles. 
+    The arithmetic mean / median is not always appropriate for angles.
+    For this, polar angles are converted to cartesian coordinates, the mean / median
+    is then calculated, and the result finally converted back to polar coordinates.
 
-
+    Check for example:
     https://en.wikipedia.org/wiki/Directional_statistics
     
-    Also, the variance of this circular mean can be calculated.
-
     ---------
 
-    INPUT - angles: either angles to be transformed seperated by comma
+    INPUT: *angles: either angles to be transformed seperated by comma
                     or one list with all angles inside. 
 
                     All values must be floats, not strings.
 
-    To achieve correct calculation, the input angles 
-    (starting from 0, ascending clockwise from north) 
-    must be converted first to polar angles 
-    (starting from 0, counter clockwise from east) !
 
-    After the mean calculation, angles are transformed back to 'North'.
-    Results are rounded at the 8th digit. 
-    Numpy axis is by default 'None'.
+    :param mean: circular mean of angles
 
-    :type final_angle: float
-    :type variance: float
+    :param ang_deviation: corresponds to one standard deviation
+                          This estimate is used for circular mean errors in the
+                          Ppol package.
+                          Paper:
+                            Berens, P., 2009. CircStat: a MATLAB toolbox for circular 
+                            statistics, J. Stat. Softw., 31(10), 1–21.
 
-    :return final_angle, variance: results are printed AND returned
+    :param circ_STD: circular standard deviation, according to common sources.
+                     This estimate is NOT used for circular mean errors in the
+                     Ppol package.
 
-
-
-
-
-    Compute 'Median Absolute Deviation' (MAD) of an array along given axis,
-    using numpy.
-
-    :type median:  float
-    :param median: median of passed list. If len(list) = odd, median is 
+    :param median: circular median of angles. If len(list) = odd, median is 
                    value in the middle. If len(list) = even, left &
                    right values are interpolated.
 
-   
-    :type mad:  float
     :param mad: median absolute deviation, according to common sources
+                This estimate is NOT used for circular median errors in the
+                Ppol package.
 
-    :type smad:  float
     :param smad: mad times 1.4826, is approx. standad deviation
                  (for normally, gaussian distributed data)
+                 This estimate is used for circular mean errors in the
+                 Ppol package.                 
+                 Paper: 
+                   Rousseeuw, P.J. & Croux, C., 1993. Alternatives to the median 
+                   absolute deviation, J. Am. Stat. Assoc., 88(424), 1273–1283
 
-    :return: median, mad, smad
+    :return: mean, ang_deviation, circ_STD, median, mad, smad
     """
-
-    axis = None
 
 
 
@@ -404,7 +396,6 @@ def circ_stat(*angles):
     R = np.sqrt( np.sum(np.sin(angles_rad),axis)**2 + np.sum(np.cos(angles_rad),axis)**2 ) / N
 
     # error estimates
-    # (e.g.:)
     circ_Var      = 1-R                                         # circular variance
     circ_STD      = np.sqrt( -2*np.log(R) ) * 180/np.pi         # circular STD: values between 0 and infinity (without term: 180/np.pi)
     ang_deviation = np.sqrt(  2*(1-R)     ) * 180/np.pi         # values between 0 and sqrt(2)  (without term: 180/np.pi) check:  Berens, P. (2009). CircStat: A MATLAB toolbox for circular statistics
@@ -412,7 +403,7 @@ def circ_stat(*angles):
 
 
     ### CIRCULAR MEDIAN
-    median_rad = np.arctan2( np.median( np.sin(angles_rad) ), np.median( np.cos(angles_rad),axis ) )
+    median_rad = np.arctan2( np.median( np.sin(angles_rad),axis ), np.median( np.cos(angles_rad),axis ) )
     median     = median_rad * 180/np.pi
     if median < 0:
         median += 360   
@@ -1726,15 +1717,14 @@ def ppol_main():
                     else:
                         if len(num_unique_comps)<2:
                             continue
-                    print('Processing event: %s (preset=%ss, offset=%ss)' % (event_time.strftime('%Y-%m-%dT%H:%M:%S'), preset, offset))
 
-                    # pre-process waveforms
-                    if linear:
-                        stream_ppol.detrend('linear')
-                    if demean:
-                        stream_ppol.detrend('demean')
-                    if taper:
-                        stream_ppol.taper(taper['max_percentage'], **taper['options'])
+                    # Check if any filter is given (also if no filtering is wished, a filter must be specified)
+                    if not filters:
+                        print(u'WARNING: Ppol Main: At least one filter must be given to run calculations.')
+                        print(u'                    If no filtering is wished, set one filter to `False`.')
+                        sys.exit()
+                    else:
+                        print('Processing event: %s (preset=%ss, offset=%ss)' % (event_time.strftime('%Y-%m-%dT%H:%M:%S'), preset, offset))
 
                     # loop of specified filter. For each, run `ppol_calc`
                     for filter_num in filters.keys():
@@ -1743,10 +1733,20 @@ def ppol_main():
                         filter_options   = filters[filter_num]['options']
                         filter_string    = filters[filter_num]['string']
 
-                        stream_ppol_filt.filter(filter_type, **filter_options)
+                        if not filter_type or filter_type.lower()=='none':
+                            pass
+                        else:
+                            # pre-process waveforms if a valid filter is specified
+                            if linear:
+                                stream_ppol_filt.detrend('linear')
+                            if demean:
+                                stream_ppol_filt.detrend('demean')
+                            if taper:
+                                stream_ppol_filt.taper(taper['max_percentage'], **taper['options'])
+                            stream_ppol_filt.filter(filter_type, **filter_options)
                         stream_ppol_filt.trim(starttime=start_ppol_window, endtime=end_ppol_window)             # all traces important to have same start time & number of samples! 
 
-                        if Z_comp:
+                        if Z_comp or Z_comp.lower()=='none':
                             Z_trace = stream_ppol_filt.select(channel=Z_comp)[0]
                         else:
                             Z_trace = Trace(np.array([]))

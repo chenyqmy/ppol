@@ -10,7 +10,7 @@ general:
       longitude:  51.7488
       elevation: -4829.0                                      # in meter (positive for upwards)
     components:
-      Z_comp: 'BHZ'                                           # set to `False` if you wish to not include the vertical component at all (`None` will not be understood). Wildcards allowed.
+      Z_comp: 'BHZ'                                           # set to `False` if you wish to not include the vertical component at all. Wildcards allowed.
       N_comp: 'BH1'                                           # Obligatory: specify component code for component oriented 90° counter clock-wise to `E_comp'. Wildcards allowed.
       E_comp: 'BH2'                                           # Obligatory: specify component code for component oriented 90° clock-wise to `N_comp'. Wildcards allowed.
     catalog_file: '/home/scholz/Desktop/ppol_test/data/EVENTS-INFO/catalog.ml'                               # catalog file that Obspy understands
@@ -23,8 +23,8 @@ phase:                                                        # all phases will 
     phase_list: ['P','p', 'PKP','PKIKP','Pdiff', 'Pn', 'Pg']   
 
 
-pre_processing:                                               # apply in that order, before trimming to Ppol-window (depending on `presets` and `offsets`)
-    linear: True
+pre_processing:                                               # applied in that order, before filtering & trimming to Ppol-window (depending on `presets` and `offsets`). Will not be applied if no filtering is wished.
+    linear: True                                              
     demean: True
     taper: 
       max_percentage: 0.02
@@ -33,10 +33,14 @@ pre_processing:                                               # apply in that or
 
 measurement:
   filters:                                                    # `options` are passed as dictionary to Obspy's filter function, chose `type` accordingly. Discriptive `string` use less than 20 characters
+     num0:
+       type:    False                                         # to such filter, the pre-processing steps are not applied
+       options:
+       string: 'No Filter'
      num1:
        type:   'bandpass'
        options: {'freqmin':0.03, 'freqmax':0.07, 'corners':3, 'zerophase':True}
-       string: '0.03-0.07Hz'
+       string: '0.03-0.07Hz'       
      num2:
        type:   'bandpass'
        options: {'freqmin':0.03, 'freqmax':0.09, 'corners':3, 'zerophase':True}
