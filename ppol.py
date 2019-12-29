@@ -120,7 +120,7 @@ def get_files(this, pattern='*'):
 def read_config(config_file=os.path.join( os.path.dirname(__file__), 'config.yaml')):
 
     """
-    Read yaml config file via `full_load`. Details in:
+    Read yaml config file via `full_load`. See details in:
     https://github.com/yaml/pyyaml/wiki/PyYAML-yaml.load(input)-Deprecation
     """
 
@@ -153,24 +153,26 @@ def sort_catalog(catalog, chronologic=True):
 def merge_catalogs(*catalogs, remove_duplicates=True, output='/Users/john/Desktop/catalog.ml', chronologic=True):
 
     """
-    Merge earthquake catalogs and sort them. Identic events will be trown out.
+    Merge earthquake catalogs and sort them. Identic events will be trown out
+    if `remove_duplicates=True`.
+
+    `chronologic=True` means oldest events are first in catalog.
     """
 
     events = []
 
     for catalog in catalogs:
-        catalog = readEvents( catalog )
+        catalog = read_events( catalog )
         for event in catalog:
             if event in events and remove_duplicates:
                 continue
             events.append( event )
 
-
     catalog = Catalog(events=events)
     catalog = sort_catalog(catalog, chronologic=chronologic)
     catalog.write( output, format="QUAKEML")
 
-    print(u'Merged and sorted catalogs:')
+    print(u'Merged and sorted catalog(s) to:')
     print(output)
 def headercheck_random(mother_dir=None, pattern='*', sample_size=30, level='normal'):
 
@@ -270,11 +272,11 @@ def covariance_matrix(*observables):
     cova_matrix = np.cov( matrix, bias=False )
     
     return cova_matrix
-def rotate_2D(comp_1, comp_2, angle, clockwise=False):
+def rotate_2D(comp_1, comp_2, angle, clockwise=True):
 
     """
-    This function rotates 2 data traces (i.e. numpy arrays, e.g., seismological data) 
-    into the desired coordinate system using 'angle' (clockwise direction by default).
+    This function rotates 2 data arrays (e.g., seismological component data) 
+    into the desired coordinate system using `angle` (clockwise direction by default).
 
     The given algorithm works for 'comp_2' being oriented 90° clockwise to 'comp_1'.
 
@@ -420,7 +422,7 @@ def circ_stat(*angles, axis = None):
 # Illustrational
 class Arrow3D(FancyArrowPatch):
     """
-    Needed for nice arrow heads.
+    Needed for nice arrow heads in `ppol_plot`.
     Hack found online.
     """
     def __init__(self, xs, ys, zs, *args, **kwargs):
@@ -484,6 +486,7 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
                                          --> real part will be interpreted as relative position on x-axis,
                                              so (0.5+0j) will plot a vertical line in the middle of the x-axis.
                                              Imaginery part is neglected.
+    `axis`     : - if passed, all will be plotted into this axis and returned and next two options are ignored.                                            
     `outfile`  : - (absolut) path where plot shall be saved. Use endings like '.pdf' or '.png'
     `show`     : - if True (default), plot will be shown, otherwise not until the next show=True command ;)
                  - if False, figure instance of matplotlib will be returned so it can be further used
