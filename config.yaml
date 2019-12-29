@@ -15,7 +15,7 @@ general:
       E_comp: 'BH2'                                           # Obligatory: specify component code for component oriented 90° clock-wise to `N_comp'
     catalog_file: '/home/scholz/Desktop/ppol_test/data/EVENTS-INFO/catalog.ml'                               # catalog file that Obspy understands
     output_dir: '/home/scholz/Desktop/ppol_test/results_ppol'      # folder must exist (content is not deleted, but files of same naming will be overwritten)
-    saveplots_ppol_individual: False                          # `True` increases computation costs significantly (times ~10)
+    saveplots_ppol_individual: True                          # `True` increases computation costs significantly (times ~10)
 
 
 phase:                                                        # all phases will be processed (if theoretically they appear for station / event / v_model)
@@ -90,8 +90,8 @@ measurement:
        options: {'freqmin':0.13, 'freqmax':0.20, 'corners':3, 'zerophase':True}
        string: '0.13-0.20Hz'
 
-  presets: [20]       # provide as list, each combination will be run
-  offsets: [40]       # provide as list, each combination will be run
+  presets: [10,20]       # provide as list, each combination will be run
+  offsets: [30,40]       # provide as list, each combination will be run
 
 
 statistics:        # will only be used to add statistics at end and therewith create station orientation plot

@@ -47,13 +47,6 @@ from obspy.core.event import Catalog
 from obspy.geodetics.base import gps2dist_azimuth, kilometer2degrees
 
 
-# TO-DO
-# - presets, offset determination automatic depending on period of filtered windows?
-# - add conditions to retain certain frequencies / earthquakes?
-# - think about if no filter is given at all
-# - including "or" conditioning?
-
-
 # Convenient helpers
 def sec2hms(seconds, digits=0):
 
@@ -1103,7 +1096,7 @@ def ppol_plot(comp_N, comp_E, comp_Z=[], ppol_results=None, title='', verticals=
 		plt.tight_layout()
 		if outfile_plot:
 			plt.savefig(outfile_plot)
-		plt.show()
+		#plt.show()
 		plt.close()
 def ppol_eval(input_file):
 
@@ -1760,7 +1753,7 @@ if __name__ == "__main__":
 	ppol_main()
 
 
-	## ONLY RUN EVALUATION OF PPOL-CALUCLATIONS BASED ON STATISTICS SECTION IN CONFIG FILE AND SAVE STATION ORIENTATION PLOT
+	## ONLY RUN EVALUATION OF PPOL-CALCULATIONS BASED ON STATISTICS SECTION IN CONFIG FILE AND SAVE STATION ORIENTATION PLOT
 	#input_file = '/home/scholz/Drive/JOHNS_WORK/programming/python/Ppol/results_ppol/YV.RR29.00_ppol_results_all.txt'
 	#ppol_eval(input_file)
 
