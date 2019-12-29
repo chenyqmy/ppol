@@ -1,6 +1,6 @@
 general:
     waveform_data:                                            # MUST CONTAIN 2 or 3 ORTHOGONAL COMPONENT DATA IN DESIRED UNIT (e.g. DISPLACEMENT)
-      data_folder: '/home/scholz/Desktop/test_data/*/processed'   # retrieves als files containing `file_pattern`, also in sub-folders
+      data_folder: '/home/scholz/Desktop/ppol_test/data/*/processed'   # retrieves als files containing `file_pattern`, also in sub-folders
       file_pattern: '*'                                       # all files matching files will be attempted to be read as seismological files. Wildcards allowed.
     station:                                                  # don't use wildcards
       network_ID: 'YV'
@@ -13,8 +13,8 @@ general:
       Z_comp: 'BHZ'                                           # set to `False` if you wish to not include the vertical component at all (`None` will not be understood)
       N_comp: 'BH1'                                           # Obligatory: specify component code for component oriented 90° counter clock-wise to `E_comp'
       E_comp: 'BH2'                                           # Obligatory: specify component code for component oriented 90° clock-wise to `N_comp'
-    catalog_file: '/home/scholz/Desktop/test_data/EVENTS-INFO/catalog.ml'                               # catalog file that Obspy understands
-    output_dir: '/home/scholz/Drive/JOHNS_WORK/programming/python/Ppol/results_ppol'      # folder must exist (content is not deleted, but files of same naming will be overwritten)
+    catalog_file: '/home/scholz/Desktop/ppol_test/data/EVENTS-INFO/catalog.ml'                               # catalog file that Obspy understands
+    output_dir: '/home/scholz/Desktop/ppol_test/results_ppol'      # folder must exist (content is not deleted, but files of same naming will be overwritten)
     saveplots_ppol_individual: False                          # `True` increases computation costs significantly (times ~10)
 
 
