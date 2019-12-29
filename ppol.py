@@ -689,8 +689,10 @@ def ppol_fit(func, BAZs, Orients, sigma=None, absolute_sigma=True, p0=None):
 
     BAZs_rad               = BAZs * np.pi/180
     Orients_rad            = Orients * np.pi/180
-    if list(sigma):
+    if np.array(sigma).any():
         sigma_rad = sigma * np.pi/180
+    else:
+        sigma_rad = np.array([])
     
 
     try:
@@ -701,6 +703,7 @@ def ppol_fit(func, BAZs, Orients, sigma=None, absolute_sigma=True, p0=None):
             raise ValueError
 
         return popt * 180/np.pi, perr * 180/np.pi
+
     
     except TypeError:       # e.g. number measurements m < number parameters (n=5)
         print(u'WARNING: Ppol fit: %s measurements < %s fit parameters. Set to nan.' % (len(BAZs), 5))
@@ -708,6 +711,7 @@ def ppol_fit(func, BAZs, Orients, sigma=None, absolute_sigma=True, p0=None):
         popt = np.ones( 5 ) * np.nan
         perr = np.ones( 5 ) * np.nan
         return popt, perr
+
 
     except ValueError:      # ppol fit too bad
         print(u'WARNING: Ppol fit: all errors are nan, indicating individual measurements do NOT cover enough back-')
@@ -720,7 +724,8 @@ def ppol_calc(comp_1, comp_2, comp_Z=[], fix_angles='EQ', Xoffset_in_samples_for
 
     """
     Take data arrays and perform 2-D and 3-D principle component
-    analysis (2-D and 3-D PCA).
+    analysis (2-D and 3-D PCA). Comps must be of equal length
+    and correspond to same start and thus end times.
 
     Useful for seismology, for example.
 
@@ -1174,7 +1179,7 @@ def ppol_eval(input_file):
 
 
     """
-    APPLY CONDITIONS AND ADD STATISTICS AT BOTTOM OF INPUT FILE
+    APPLY CONDITIONS AND ADD STATISTICS AT BOTTOM OF INPUT FILE. PRINT STATION ORIENTATION PLOT.
     """
 
 
@@ -1507,9 +1512,15 @@ def ppol_eval(input_file):
         # plot Ppol results
         ax.plot([0,360], [fits[0], fits[0]], ls='-', c='orange',   label=r'%s=(%5.1f$\pm$%4.1f)$^{\circ}$, n=%s' % ('Ppol-fit: A1', fits[0], fits_err[0], n))
 
-        # plot individual measurements + their errors
+        # plot individual measurements + their errors 
         ax.errorbar(x_data, y_data, yerr=y_sigmas, fmt='ko', ls='', markersize=2, elinewidth=1, capsize=2, label='Individual Measurements')
-        
+        if np.any(y_data+y_sigmas>360):     # making sure error above 360° are continued at 0°
+            ax.errorbar(x_data, y_data-360, yerr=y_sigmas, fmt='ko', ls='', markersize=2, elinewidth=1, capsize=2)
+            ax.set_ylim(0,360)
+        if np.any(y_data-y_sigmas<0):     # making sure error below 0° are from 360° downwards
+            ax.errorbar(x_data, y_data+360, yerr=y_sigmas, fmt='ko', ls='', markersize=2, elinewidth=1, capsize=2)
+            ax.set_ylim(0,360)
+
         # ppol fit function - making sure that above 360° and below 0° plots are correct
         for n, array in enumerate(_split_into_connecting_parts(index_correct)):
             if n==0:
@@ -1546,6 +1557,7 @@ def ppol_eval(input_file):
 
 
     best_ylim = np.array( [min(np.array(ylims)[:,0]), max(np.array(ylims)[:,1])] )
+    best_ylim = [ max(0,best_ylim[0]), min(360,best_ylim[1]) ]  # limit maximum ylim range to 0..360°
     for ax in axes.flatten():
         if best_ylim[1]-best_ylim[0]<1:         # case only nan as angles were originally given (ylim thus something like [0.04, -0.04])
             ax.set_ylim( -15,15 )
