@@ -10,12 +10,12 @@ general:
       longitude:  51.7488
       elevation: -4829.0                                      # in meter (positive for upwards)
     components:
-      Z_comp: 'BHZ'                                           # set to `False` if you wish to not include the vertical component at all (`None` will not be understood)
-      N_comp: 'BH1'                                           # Obligatory: specify component code for component oriented 90° counter clock-wise to `E_comp'
-      E_comp: 'BH2'                                           # Obligatory: specify component code for component oriented 90° clock-wise to `N_comp'
+      Z_comp: 'BHZ'                                           # set to `False` if you wish to not include the vertical component at all (`None` will not be understood). Wildcards allowed.
+      N_comp: 'BH1'                                           # Obligatory: specify component code for component oriented 90° counter clock-wise to `E_comp'. Wildcards allowed.
+      E_comp: 'BH2'                                           # Obligatory: specify component code for component oriented 90° clock-wise to `N_comp'. Wildcards allowed.
     catalog_file: '/home/scholz/Desktop/ppol_test/data/EVENTS-INFO/catalog.ml'                               # catalog file that Obspy understands
-    output_dir: '/home/scholz/Desktop/ppol_test/results_ppol'      # folder must exist (content is not deleted, but files of same naming will be overwritten)
-    saveplots_ppol_individual: True                          # `True` increases computation costs significantly (times ~10)
+    output_dir: '/home/scholz/Desktop/ppol_test/results_ppol' # folder must exist (content is not deleted, but files of same naming will be overwritten)
+    save_individual_ppol_plots: False                          # `True` increases computation costs significantly (>times ~100), however, if even, this must only be run once
 
 
 phase:                                                        # all phases will be processed (if theoretically they appear for station / event / v_model)
@@ -90,7 +90,7 @@ measurement:
        options: {'freqmin':0.13, 'freqmax':0.20, 'corners':3, 'zerophase':True}
        string: '0.13-0.20Hz'
 
-  presets: [10,20]       # provide as list, each combination will be run
+  presets: [15]       # provide as list, each combination will be run
   offsets: [30,40]       # provide as list, each combination will be run
 
 
@@ -103,8 +103,9 @@ statistics:        # will only be used to add statistics at end and therewith cr
     POL_HOR: '>=0.9'
     POL_RZp: '>=0.97'
     POL_3D:  '>=0.97'
+    BAZ_ERR_2D: '>5'
   culling: True
   sigmas:
     mean:  2
     median: 2
-    fit: 2
+    ppol_fit: 2

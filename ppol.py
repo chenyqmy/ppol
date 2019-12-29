@@ -38,6 +38,7 @@ import matplotlib.ticker as mticker
 from matplotlib.patches import Arc, FancyArrowPatch
 from mpl_toolkits.mplot3d import Axes3D, proj3d
 
+
 #####  obspy modules import  #####
 from obspy import read, read_inventory, read_events, UTCDateTime
 from obspy.core.stream import Stream, Trace
@@ -363,6 +364,10 @@ def circ_stat(*angles):
 
 # Illustrational
 class Arrow3D(FancyArrowPatch):
+    """
+    Needed for nice arrow heads.
+    Hack found online.
+    """
     def __init__(self, xs, ys, zs, *args, **kwargs):
         FancyArrowPatch.__init__(self, (0,0), (0,0), *args, **kwargs)
         self._verts3d = xs, ys, zs
@@ -607,22 +612,25 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
         return fig
 
 # P-wave polarization
-def ppol_fit(func, BAZth, Orients_stat, sigma=None, absolute_sigma=True, p0=None):
+def ppol_fit(func, BAZs, Orients, sigma=None, absolute_sigma=True, p0=None):
 
     """
+    PERFORM PPOL FIT VIA FIT CUNTION `FUNC`
+
     Check:
     https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.curve_fit.html
 
     Return two lists: parameter fits and respective standard deviations
     """
 
-    BAZth_rad              = BAZth * np.pi/180
-    Orients_stat           = Orients_stat * np.pi/180
+    BAZs_rad               = BAZs * np.pi/180
+    Orients_rad            = Orients * np.pi/180
     if list(sigma):
         sigma *= np.pi/180
     
+
     try:
-        popt, pcov         = scipy.optimize.curve_fit(func, BAZth_rad, Orients_stat, sigma=sigma, absolute_sigma=absolute_sigma, p0=p0)
+        popt, pcov         = scipy.optimize.curve_fit(func, BAZs_rad, Orients_rad, sigma=sigma, absolute_sigma=absolute_sigma, p0=p0)
         perr               = np.sqrt(np.diag( pcov ))
 
         if not np.isnan(popt).all() and np.isnan(perr).all():
@@ -631,18 +639,18 @@ def ppol_fit(func, BAZth, Orients_stat, sigma=None, absolute_sigma=True, p0=None
         return popt * 180/np.pi, perr * 180/np.pi
     
     except TypeError:       # e.g. number measurements m < number parameters (n=5)
-        print(u'WARNING: Ppol fit: %s measurements < %s fit parameters. Set to nan.' % (len(BAZth), 5))
+        print(u'WARNING: Ppol fit: %s measurements < %s fit parameters. Set to nan.' % (len(BAZs), 5))
         
-        popt = np.ones( len(popt) ) * np.nan
-        perr = np.ones( len(perr) ) * np.nan
+        popt = np.ones( 5 ) * np.nan
+        perr = np.ones( 5 ) * np.nan
         return popt, perr
 
-    except ValueError:
+    except ValueError:      # ppol fit too bad
         print(u'WARNING: Ppol fit: all errors are nan, indicating individual measurements do NOT cover enough back-')
         print(u'                   azimuthal range. Fit vlaues set to nan. Adjust your conditions for better fits.')        
         
-        popt = np.ones( len(popt) ) * np.nan
-        perr = np.ones( len(perr) ) * np.nan
+        popt = np.ones( 5 ) * np.nan
+        perr = np.ones( 5 ) * np.nan
         return popt, perr
 def ppol_calc(comp_1, comp_2, comp_Z=[], fix_angles='EQ', Xoffset_in_samples_for_amplitude=None):
 
@@ -850,7 +858,6 @@ def ppol_plot(comp_N, comp_E, comp_Z=[], ppol_results=None, title='', verticals=
         """
         PLOT INDIVIDUAL PPOL-MEASUREMENT
 
-        Plot polarization of data. 
         Expects that all traces have same start time and same amount of samples!
         """
 
@@ -915,7 +922,7 @@ def ppol_plot(comp_N, comp_E, comp_Z=[], ppol_results=None, title='', verticals=
         factor_str  = ''
 
         if Z_data.any():
-            if max( [max(abs(Z_data)), max(abs(N_data)), max(abs(E_data)), max(abs(R_data)), max(abs(T_data))] ) <= 1e-5:
+            if max( [max(abs(Z_data)), max(abs(N_data)), max(abs(E_data)), max(abs(R_data)), max(abs(T_data))] ) <= 1e-3:
                 factor        = 1e9
                 factor_str    = '%.0g' % (factor**-1)
                 Z_data *= factor
@@ -925,7 +932,7 @@ def ppol_plot(comp_N, comp_E, comp_Z=[], ppol_results=None, title='', verticals=
                 T_data *= factor
 
         else:
-            if max( [max(abs(N_data)), max(abs(E_data)), max(abs(R_data)), max(abs(T_data))] ) <= 1e-5:
+            if max( [max(abs(N_data)), max(abs(E_data)), max(abs(R_data)), max(abs(T_data))] ) <= 1e-3:
                 factor        = 1e9
                 factor_str    = '%.0g' % (factor**-1)
                 N_data *= factor
@@ -1243,7 +1250,7 @@ def ppol_eval(input_file):
     dof_median3D                     = len(x_median3D) - 5
     Xsq_red_median3D                 = np.sum( (residual_median3D / y_sigma_median3D) ** 2) / dof_median3D
     
-    FIT_STD_factor                   = errors['fit']
+    FIT_STD_factor                   = errors['ppol_fit']
     fits_err_mean2D                  = fits_err_mean2D   * FIT_STD_factor
     fits_err_median2D                = fits_err_median2D * FIT_STD_factor
     fits_err_mean3D                  = fits_err_mean3D   * FIT_STD_factor
@@ -1281,16 +1288,16 @@ def ppol_eval(input_file):
                  u'         %3d OUT OF %5s UNIQUE EARTHQUAKES'                                                                  % (len(unique_earthquakes_new), len(unique_earthquakes_all)) ,
                  u'' ,
                  u'Orientations-2D (N --> %s):'                                                                                 % N_comp,
-                 u'    - mean       = %5.1f\u00B1%4.1f (%s\u03C3, n=%3d)'                                                       % (mean2D,   ang_deviation2D, STD_factor,   len(results_mean2D)) ,
-                 u'    - fit mean   = %5.1f\u00B1%4.1f (%s\u03C3, n=%3d, A2=%4.1f, A3=%4.1f, A4=%4.1f, A5=%4.1f, Xsq_red=%4.f)' % ((fits_mean2D[0],   fits_err_mean2D[0],   FIT_STD_factor, len(results_mean2D))   + tuple(fits_mean2D[1:]) + (Xsq_red_mean2D,)) ,
-                 u'    - median     = %5.1f\u00B1%4.1f (%s\u03C3, n=%3d)'                                                       % (median2D, smad2D,  SMAD_factor,          len(results_median2D)) ,
-                 u'    - fit median = %5.1f\u00B1%4.1f (%s\u03C3, n=%3d, A2=%4.1f, A3=%4.1f, A4=%4.1f, A5=%4.1f, Xsq_red=%4.f)' % ((fits_median2D[0], fits_err_median2D[0], FIT_STD_factor, len(results_median2D)) + tuple(fits_median2D[1:]) + (Xsq_red_median2D,)) ,
+                 u'    - mean       = %5.1f\u00B1%4.1f (%s\u03C3, n=%4d)'                                                       % (mean2D,   ang_deviation2D, STD_factor,   len(results_mean2D)) ,
+                 u'    - fit mean   = %5.1f\u00B1%4.1f (%s\u03C3, n=%4d, A2=%4.1f, A3=%4.1f, A4=%4.1f, A5=%4.1f, Xsq_red=%4.f)' % ((fits_mean2D[0],   fits_err_mean2D[0],   FIT_STD_factor, len(results_mean2D))   + tuple(fits_mean2D[1:]) + (Xsq_red_mean2D,)) ,
+                 u'    - median     = %5.1f\u00B1%4.1f (%s\u03C3, n=%4d)'                                                       % (median2D, smad2D,  SMAD_factor,          len(results_median2D)) ,
+                 u'    - fit median = %5.1f\u00B1%4.1f (%s\u03C3, n=%4d, A2=%4.1f, A3=%4.1f, A4=%4.1f, A5=%4.1f, Xsq_red=%4.f)' % ((fits_median2D[0], fits_err_median2D[0], FIT_STD_factor, len(results_median2D)) + tuple(fits_median2D[1:]) + (Xsq_red_median2D,)) ,
                  u'' ,
                  u'Orientations-3D (N --> %s):'                                                                                 % N_comp,
-                 u'    - mean       = %5.1f\u00B1%4.1f (%s\u03C3, n=%3d)'                                                       % (mean3D,   ang_deviation3D, STD_factor,   len(results_mean3D)) ,
-                 u'    - fit mean   = %5.1f\u00B1%4.1f (%s\u03C3, n=%3d, A2=%4.1f, A3=%4.1f, A4=%4.1f, A5=%4.1f, Xsq_red=%4.f)' % ((fits_mean3D[0],   fits_err_mean3D[0],   FIT_STD_factor, len(results_mean3D))   + tuple(fits_mean3D[1:]) + (Xsq_red_mean3D,)) ,
-                 u'    - median     = %5.1f\u00B1%4.1f (%s\u03C3, n=%3d)'                                                       % (median3D, smad3D,  SMAD_factor,          len(results_median3D)) ,
-                 u'    - fit median = %5.1f\u00B1%4.1f (%s\u03C3, n=%3d, A2=%4.1f, A3=%4.1f, A4=%4.1f, A5=%4.1f, Xsq_red=%4.f)' % ((fits_median3D[0], fits_err_median3D[0], FIT_STD_factor, len(results_median3D)) + tuple(fits_median3D[1:]) + (Xsq_red_median3D,)) ,
+                 u'    - mean       = %5.1f\u00B1%4.1f (%s\u03C3, n=%4d)'                                                       % (mean3D,   ang_deviation3D, STD_factor,   len(results_mean3D)) ,
+                 u'    - fit mean   = %5.1f\u00B1%4.1f (%s\u03C3, n=%4d, A2=%4.1f, A3=%4.1f, A4=%4.1f, A5=%4.1f, Xsq_red=%4.f)' % ((fits_mean3D[0],   fits_err_mean3D[0],   FIT_STD_factor, len(results_mean3D))   + tuple(fits_mean3D[1:]) + (Xsq_red_mean3D,)) ,
+                 u'    - median     = %5.1f\u00B1%4.1f (%s\u03C3, n=%4d)'                                                       % (median3D, smad3D,  SMAD_factor,          len(results_median3D)) ,
+                 u'    - fit median = %5.1f\u00B1%4.1f (%s\u03C3, n=%4d, A2=%4.1f, A3=%4.1f, A4=%4.1f, A5=%4.1f, Xsq_red=%4.f)' % ((fits_median3D[0], fits_err_median3D[0], FIT_STD_factor, len(results_median3D)) + tuple(fits_median3D[1:]) + (Xsq_red_median3D,)) ,
                  u'' ,
                  u'USED: 0 -> not used, 1 -> mean2D, 2 -> median2D, 4 -> mean3D, 8 -> median3D. E.g., 15 -> all (1+2+4+8) ..' ,
                  u'Timestamp: %s'                                                                                               % timestamp]
@@ -1358,32 +1365,22 @@ def ppol_eval(input_file):
 
 
 
-    ### OUTPUT TO SHELL
-    print()
-    print(u'CALCULATED STATISTIC AND ADDED SUMMARY TO RESULTS FILE. HERE (SOME OF) THE RETAINED MEASUREMENTS:')
-    with pd.option_context("display.max_rows", 200):
-        columns = ['#USED', 'EVE_TIME','EVE_MAG', 'EVE_BAZ', 'BAZ_2D', 'ORI_2D', 'BAZ_ERR_2D', 'BAZ_3D', 'ORI_3D', 'BAZ_ERR_3D', 'INC_2D', 'INC_3D', 'SNR_HOR', 'SNR_RZp', 'POL_3D', 'POL_HOR', 'POL_RZp']
-        print( results_new.loc[:,columns] )
-    print()
-    print(u'STATISTIC:')
-    for line in statistic:
-        print(line.strip('\n'))
-    print()
-    print(u'Created files:')
-    print(output_retained_file)
-    print(output_retained_plot)
-
-
-
     ### PLOT STATION ORIENTATIONS
-    results = [[mean2D,   ang_deviation2D, fits_mean2D,   fits_err_mean2D,   'Mean 2D',   len(results_mean2D),   ],
-               [median2D, smad2D,          fits_median2D, fits_err_median2D, 'Median 2D', len(results_median2D), ],
-               [mean3D,   ang_deviation3D, fits_mean3D,   fits_err_mean3D,   'Mean 3D',   len(results_mean2D),   ],
-               [median3D, smad3D,          fits_median3D, fits_err_median3D, 'Median 3D', len(results_median2D), ]]
-    y_scale = max(15, 1.5 * max( [ang_deviation2D, smad2D, ang_deviation3D, smad3D, fits_err_mean2D[0], fits_err_median2D[0], fits_err_mean3D[0], fits_err_median3D[0]] ))
-    y_scale = min(y_scale, 180)
+    results = [[x_mean2D,   y_mean2D,   y_sigma_mean2D,   mean2D,   ang_deviation2D, fits_mean2D,   fits_err_mean2D,   'Mean 2D',   len(results_mean2D),   ],
+               [x_median2D, y_median2D, y_sigma_median2D, median2D, smad2D,          fits_median2D, fits_err_median2D, 'Median 2D', len(results_median2D), ],
+               [x_mean3D,   y_mean3D,   y_sigma_mean3D,   mean3D,   ang_deviation3D, fits_mean3D,   fits_err_mean3D,   'Mean 3D',   len(results_mean2D),   ],
+               [x_median3D, y_median3D, y_sigma_median3D, median3D, smad3D,          fits_median3D, fits_err_median3D, 'Median 3D', len(results_median2D), ]]
 
-    def _plot_axis_station_orientation(ax, average, average_err, fits, fits_err, title, n, y_scale):
+    # Figure instance
+    if Z_comp:
+        nrows = 2
+    else:
+        nrows = 1
+    fig, axes = plt.subplots(figsize=(12,4*nrows), nrows=nrows, ncols=2)
+    fig.suptitle('Ppol results for station: %s' % station, fontsize=15)
+
+    # Helper function
+    def _plot_axis_station_orientation(ax, x_data, y_data, y_sigmas, average, average_err, fits, fits_err, title, n):
 
         def _split_into_connecting_parts(array, distance=1):
             i    = 0
@@ -1411,12 +1408,6 @@ def ppol_eval(input_file):
         ax.set_xlim( [0,360] )
         ax.grid(lw=0.25)
         ax.xaxis.set_ticks( np.arange(0,361,45) )
-        if y_scale==180:
-            ax.set_ylim( [0, 360] )
-        else:
-            ax.set_ylim( [average-y_scale, average+y_scale] )
-        #ax.yaxis.set_ticks( np.arange(0,361,((y_scale/4)//5)*5) )
-        #ax.set_aspect('equal')
 
         # shadow average error regions - making sure that above 360° and below 0° plots are correct
         if fits[0]+fits_err[0]>=360:
@@ -1438,7 +1429,7 @@ def ppol_eval(input_file):
             ax.fill_between(x_linspace, average-average_err,       average+average_err,       facecolor='seagreen', alpha=0.2)
         
         # errors of individual measurements
-        ax.errorbar(x_mean2D, y_mean2D, yerr=y_sigma_mean2D, fmt='ko', ls='', markersize=1, elinewidth=1, capsize=2, label='Individual Measurements')
+        ax.errorbar(x_data, y_data, yerr=y_sigmas, fmt='ko', ls='', markersize=1, elinewidth=1, capsize=2, label='Individual Measurements')
         
         # plot average result
         ax.plot([0,360], [average, average], ls='-', c='seagreen', label=r'%s=(%5.1f$\pm$%4.1f)$^{\circ}$, n=%s' % (title, average, average_err, n))
@@ -1462,19 +1453,13 @@ def ppol_eval(input_file):
         ax.legend(handles, labels, loc='upper right', prop={'size':6})
     
         return ax
-
-    # Figure instance
-    if Z_comp:
-        nrows = 2
-    else:
-        nrows = 1
-    fig, axes = plt.subplots(figsize=(12,4*nrows), nrows=nrows, ncols=2)
-    fig.suptitle('Ppol results for station: %s' % station, fontsize=15)
     
     # Plot axes
+    ylims = []
     for m, ax in enumerate(axes.flatten()):
-        ax = _plot_axis_station_orientation(ax, *results[m], y_scale)
-        
+        ax = _plot_axis_station_orientation(ax, *results[m])
+        ylims.append( ax.get_ylim() )
+
         # make sure x- and y-labels are only plotted once
         if nrows == 2:
             if m==0:                # upper left
@@ -1494,11 +1479,35 @@ def ppol_eval(input_file):
             if m==1:                # upper right
                 ax.set_xlabel(r'Event backazimuth $\Theta$ ($^{\circ}$)', fontsize=10)      
 
+    best_ylim = np.array( [max(np.array(ylims)[:,0]), max(np.array(ylims)[:,1])] )
+    for ax in axes.flatten():
+        if best_ylim[1]-best_ylim[0]<1:   # case only nans as angles were originally given (ylim thus something like [0.04, -0.04])
+            ax.set_ylim( -15,15 )
+        else:
+            ax.set_ylim( best_ylim )
+
     # Rest
     plt.tight_layout(rect=[0, 0.03, 1, 0.95])
     plt.savefig(output_retained_plot)
     #plt.show()
     plt.close()
+
+
+
+    ### OUTPUT TO SHELL
+    print()
+    print(u'CALCULATED STATISTIC AND ADDED SUMMARY TO RESULTS FILE. HERE (SOME OF) THE RETAINED MEASUREMENTS:')
+    with pd.option_context("display.max_rows", 200):
+        columns = ['#USED', 'EVE_TIME','EVE_MAG', 'EVE_BAZ', 'BAZ_2D', 'ORI_2D', 'BAZ_ERR_2D', 'BAZ_3D', 'ORI_3D', 'BAZ_ERR_3D', 'INC_2D', 'INC_3D', 'SNR_HOR', 'SNR_RZp', 'POL_3D', 'POL_HOR', 'POL_RZp']
+        print( results_new.loc[:,columns] )
+    print()
+    print(u'STATISTIC:')
+    for line in statistic:
+        print(line.strip('\n'))
+    print()
+    print(u'Created files:')
+    print(output_retained_file)
+    print(output_retained_plot)
 def ppol_main():
 
     """
@@ -1510,34 +1519,34 @@ def ppol_main():
 
 
     ### CONFIG VARIABLES
-    params                    = read_config()
-
-    data_folder               = params['general']['waveform_data']['data_folder']
-    file_pattern              = params['general']['waveform_data']['file_pattern']
-    network_ID                = params['general']['station']['network_ID']
-    station_ID                = params['general']['station']['station_ID']
-    channel_ID                = params['general']['station']['channel_ID']
-    station_lat               = params['general']['station']['latitude']
-    station_lon               = params['general']['station']['longitude']
-    station_ele               = params['general']['station']['elevation']
-
-    Z_comp                    = params['general']['components']['Z_comp']
-    N_comp                    = params['general']['components']['N_comp']
-    E_comp                    = params['general']['components']['E_comp']
-    catalog_file              = params['general']['catalog_file']
-    output_dir                = params['general']['output_dir']
-    saveplots_ppol_individual = params['general']['saveplots_ppol_individual']
-
-    v_model                   = params['phase']['v_model']
-    phase_list                = params['phase']['phase_list']
-
-    linear                    = params['pre_processing']['linear']
-    demean                    = params['pre_processing']['demean']
-    taper                     = params['pre_processing']['taper']
-
-    filters                   = params['measurement']['filters']
-    presets                   = params['measurement']['presets']
-    offsets                   = params['measurement']['offsets']
+    params                     = read_config()
+    
+    data_folder                = params['general']['waveform_data']['data_folder']
+    file_pattern               = params['general']['waveform_data']['file_pattern']
+    network_ID                 = params['general']['station']['network_ID']
+    station_ID                 = params['general']['station']['station_ID']
+    channel_ID                 = params['general']['station']['channel_ID']
+    station_lat                = params['general']['station']['latitude']
+    station_lon                = params['general']['station']['longitude']
+    station_ele                = params['general']['station']['elevation']
+    
+    Z_comp                     = params['general']['components']['Z_comp']
+    N_comp                     = params['general']['components']['N_comp']
+    E_comp                     = params['general']['components']['E_comp']
+    catalog_file               = params['general']['catalog_file']
+    output_dir                 = params['general']['output_dir']
+    save_individual_ppol_plots = params['general']['save_individual_ppol_plots']
+    
+    v_model                    = params['phase']['v_model']
+    phase_list                 = params['phase']['phase_list']
+    
+    linear                     = params['pre_processing']['linear']
+    demean                     = params['pre_processing']['demean']
+    taper                      = params['pre_processing']['taper']
+    
+    filters                    = params['measurement']['filters']
+    presets                    = params['measurement']['presets']
+    offsets                    = params['measurement']['offsets']
 
 
 
@@ -1545,7 +1554,7 @@ def ppol_main():
     files           = get_files(data_folder, pattern=file_pattern)
     net_sta_cha_ID  = '%s.%s.%s' % (network_ID, station_ID, channel_ID)
     outfile_text    = os.path.join( output_dir, '%s_ppol_results_all.txt' % net_sta_cha_ID)
-    if saveplots_ppol_individual:
+    if save_individual_ppol_plots:
         output_dir_plot = os.path.join(output_dir, 'individual_ppol_plots')
         if os.path.exists(output_dir_plot):
             shutil.rmtree(output_dir_plot)
@@ -1721,7 +1730,7 @@ def ppol_main():
                         #print( line_formatter % measurement )
 
                         # create outplot, if wished
-                        if saveplots_ppol_individual:
+                        if save_individual_ppol_plots:
                             title        = '%s_EQ%s_%s%s_Phase%s_Preset%s_Offset%s_Filter%s' % (net_sta_cha_ID, event_time.strftime('%Y-%m-%dT%H:%M:%S'), event_magtype, event_mag, phase_name, preset, offset, filter_string)
                             outfile_plot = os.path.join( output_dir_plot, title+'.png' )
                             print(outfile_plot)
@@ -1750,12 +1759,12 @@ if __name__ == "__main__":
 
 
     ## RUN THE MAIN SHOW
-    ppol_main()
+    #ppol_main()
 
 
     ## ONLY RUN EVALUATION OF PPOL-CALCULATIONS BASED ON STATISTICS SECTION IN CONFIG FILE AND SAVE STATION ORIENTATION PLOT
-    #input_file = '/home/scholz/Drive/JOHNS_WORK/programming/python/Ppol/results_ppol/YV.RR29.00_ppol_results_all.txt'
-    #ppol_eval(input_file)
+    input_file = '/home/scholz/Desktop/ppol_test/results_ppol/YV.RR29.00_ppol_results_all.txt'
+    ppol_eval(input_file)
 
     #st=read()
     #ppol_plot(st[1], st[2], st[0])
