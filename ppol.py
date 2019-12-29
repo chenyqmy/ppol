@@ -171,6 +171,70 @@ def merge_catalogs(*catalogs, remove_duplicates=True, output='/Users/john/Deskto
 
     print(u'Merged and sorted catalogs:')
     print(output)
+def headercheck_random(mother_dir=None, pattern='*', sample_size=30, level='normal'):
+
+    """
+    In case you have many seismological files and would like to
+    quickly peek into the headers, this script will help you.
+
+    Either you pass a `mother_dir` (and respectifve a `pattern`) or those parameters
+    are taken from the config file (`data_folder` matching `file_pattern).
+
+    Then, take `sample_size` files (randomly chosen), read via Obspy (headonly=True) 
+    and print the most important header information into terminal.
+
+    Set `level` to "dict" if you want to the see the information related to the
+    file's determined file format (MSEED OR SAC ..).
+
+    NOTE: the traces within the stream are displayed in their order, i.e., 
+          no sorting is done.
+
+    NOTE: if 'sample_size' is > the number of files found, then
+          information of all files will be printed (in random order).
+    """
+
+    
+
+    ### GET FILES
+    if not mother_dir:
+        params      = read_config()
+        mother_dir  = params['general']['waveform_data']['data_folder']
+        pattern     = params['general']['waveform_data']['file_pattern']
+    files = get_files(mother_dir, pattern=pattern)
+
+
+
+    ### IF NO FILES FOUND
+    if not files:
+        print(u'Sorry, no files found for the given parameters.')
+
+
+
+    ### IF FILES FOUND, LOOP OVER RANDOMLY
+    else:
+        sample_size  = min([sample_size,len(files)])
+        indices      = list( np.random.choice(len(files), sample_size, replace=False) )
+
+        for j in indices:
+            print()
+            print(u'File (%s/%s):   %s' % (indices.index(j)+1,sample_size,files[j]))
+            try:
+                st = read(files[j], headonly=True)
+            except:
+                print('  not a seismological file. SKipped.')
+                continue
+
+            # print trace information
+            for tr in st:
+                if level.lower()=='normal':
+                    print(u"%s | %s - %s | (sr=%4.1f Hz, %s samples, format='%s')"     % (tr.id, tr.stats.starttime, tr.stats.endtime, tr.stats.sampling_rate, tr.stats.npts, tr.stats._format))
+                else:
+                    diction  = getattr(tr.stats, tr.stats._format.lower())
+                    dict_str = ', '.join( ['%s=%s' % (key,diction[key]) for key in diction.keys()] )
+                    print(u"%s | %s - %s | (sr=%4.1f Hz, %s samples, format='%s', %s)" % (tr.id, tr.stats.starttime, tr.stats.endtime, tr.stats.sampling_rate, tr.stats.npts, tr.stats._format, dict_str))
+
+        # FINAL OUTPUT
+        print('Done. You checked on %s / %s possible file(s).' % (sample_size, len(files)) )
 
 # Mathematical
 def covariance_matrix(*observables):
@@ -344,7 +408,7 @@ def circ_stat(*angles):
     circ_Var      = 1-R                                         # circular variance
     circ_STD      = np.sqrt( -2*np.log(R) ) * 180/np.pi         # circular STD: values between 0 and infinity (without term: 180/np.pi)
     ang_deviation = np.sqrt(  2*(1-R)     ) * 180/np.pi         # values between 0 and sqrt(2)  (without term: 180/np.pi) check:  Berens, P. (2009). CircStat: A MATLAB toolbox for circular statistics
-
+    #print('circ stat: ', mean, ang_deviation, circ_STD)
 
 
     ### CIRCULAR MEDIAN
@@ -615,7 +679,7 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
 def ppol_fit(func, BAZs, Orients, sigma=None, absolute_sigma=True, p0=None):
 
     """
-    PERFORM PPOL FIT VIA FIT CUNTION `FUNC`
+    PERFORM PPOL FIT VIA FIT FCUNTION `FUNC`
 
     Check:
     https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.curve_fit.html
@@ -626,11 +690,11 @@ def ppol_fit(func, BAZs, Orients, sigma=None, absolute_sigma=True, p0=None):
     BAZs_rad               = BAZs * np.pi/180
     Orients_rad            = Orients * np.pi/180
     if list(sigma):
-        sigma *= np.pi/180
+        sigma_rad = sigma * np.pi/180
     
 
     try:
-        popt, pcov         = scipy.optimize.curve_fit(func, BAZs_rad, Orients_rad, sigma=sigma, absolute_sigma=absolute_sigma, p0=p0)
+        popt, pcov         = scipy.optimize.curve_fit(func, BAZs_rad, Orients_rad, sigma=sigma_rad, absolute_sigma=absolute_sigma, p0=p0)
         perr               = np.sqrt(np.diag( pcov ))
 
         if not np.isnan(popt).all() and np.isnan(perr).all():
@@ -852,7 +916,7 @@ def ppol_calc(comp_1, comp_2, comp_Z=[], fix_angles='EQ', Xoffset_in_samples_for
             pass
     
     return phi_2D, phi_err_2D, phi_3D, phi_err_3D, INCapp_2D, INCapp_err_2D, INCapp_3D, INCapp_err_3D, SNR_hori, SNR_2D_radZ, Rect_H, Rect_3D, Rect_RZ, comp_R, comp_T, vectors, values
-def ppol_plot(comp_N, comp_E, comp_Z=[], ppol_results=None, title='', verticals=(), outfile_plot=None):
+def ppol_plot(comp_N, comp_E, comp_Z=[], ppol_results=None, title='', verticals=(), outfile_plot=None, show=True):
     
 
         """
@@ -1103,7 +1167,8 @@ def ppol_plot(comp_N, comp_E, comp_Z=[], ppol_results=None, title='', verticals=
         plt.tight_layout()
         if outfile_plot:
             plt.savefig(outfile_plot)
-        #plt.show()
+        if show:
+            plt.show()
         plt.close()
 def ppol_eval(input_file):
 
@@ -1117,7 +1182,6 @@ def ppol_eval(input_file):
     ### CONFIG VARIABLES
     params      = read_config()
     
-    Z_comp      = params['general']['components']['Z_comp']
     N_comp      = params['general']['components']['N_comp']
     
     conditions  = params['statistics']['conditions']
@@ -1136,10 +1200,10 @@ def ppol_eval(input_file):
 
 
     ### DO STATISTICS BASED ON THE CONFIG FILE CONDITIONS
-    # Apply valid (no nans) conditions and get new orientations in 2D and 3D
+    # Apply valid conditions (not those that run on only nan columns) and get new orientations in 2D and 3D
     conditions_apply = []
     results_new      = results_all
-    if len(conditions)>0:                                           # if there are any conditions given
+    if conditions:                                              # one or more conditions given 
         for condition in conditions.keys():
 
             if results_new.loc[:,condition].isna().all(axis=0): # if column consists only of nan values, e.g. when not using Z-component for POL_3D
@@ -1164,41 +1228,53 @@ def ppol_eval(input_file):
     smad2D          *= SMAD_factor
     smad3D          *= SMAD_factor
 
-    # Culling of data (retain only measurement within errors and re-calculate means + errors)
+    # Culling of data (retain only measurement within errors and re-calculate circ means/medians + errors)
     if culling:
         cull_string                         = 'data culled'
 
         # ciruclar mean 2D
         lower_bound                         = (mean2D - ang_deviation2D) % 360
         upper_bound                         = (mean2D + ang_deviation2D) % 360
-        results_mean2D                      = results_new.loc[ (results_new['ORI_2D']>=lower_bound) & (results_new['ORI_2D']<=upper_bound)  ]
+        if lower_bound<upper_bound:
+            results_mean2D                  = results_new.loc[ (results_new['ORI_2D']>=lower_bound) & (results_new['ORI_2D']<=upper_bound)  ]
+        else:    # case were upper bound went over 360° and thus is set to something >0 ..
+            results_mean2D                  = results_new.loc[ (results_new['ORI_2D']>=lower_bound) | (results_new['ORI_2D']<=upper_bound)  ]
         mean2D, ang_deviation2D, _, _, _, _ = circ_stat( results_mean2D.loc[:,'ORI_2D'] )
         ang_deviation2D                    *= STD_factor
-        ang_deviation2D                     = min(ang_deviation2D, 180)
+        ang_deviation2D                     = np.min([ang_deviation2D, 180])
         
         # ciruclar median 2D
         lower_bound                         = (median2D - smad2D) % 360
         upper_bound                         = (median2D + smad2D) % 360
-        results_median2D                    = results_new.loc[ (results_new['ORI_2D']>=lower_bound) & (results_new['ORI_2D']<=upper_bound)  ]
+        if lower_bound<upper_bound:
+            results_median2D                = results_new.loc[ (results_new['ORI_2D']>=lower_bound) & (results_new['ORI_2D']<=upper_bound)  ]
+        else:    # case were upper bound went over 360° and is thus set to something >0 ..
+            results_median2D                = results_new.loc[ (results_new['ORI_2D']>=lower_bound) | (results_new['ORI_2D']<=upper_bound)  ]
         _, _, _, median2D, _, smad2D        = circ_stat( results_median2D.loc[:,'ORI_2D'] )
         smad2D                             *= SMAD_factor
-        smad2D                              = min(smad2D, 180)
+        smad2D                              = np.min([smad2D, 180])
         
         # ciruclar mean 3D
         lower_bound                         = (mean3D - ang_deviation3D) % 360
         upper_bound                         = (mean3D + ang_deviation3D) % 360
-        results_mean3D                      = results_new.loc[ (results_new['ORI_3D']>=lower_bound) & (results_new['ORI_3D']<=upper_bound)  ]
+        if lower_bound<upper_bound:
+            results_mean3D                  = results_new.loc[ (results_new['ORI_3D']>=lower_bound) & (results_new['ORI_3D']<=upper_bound)  ]
+        else:    # case were upper bound went over 360° and is thus set to something >0 ..
+            results_mean3D                  = results_new.loc[ (results_new['ORI_3D']>=lower_bound) | (results_new['ORI_3D']<=upper_bound)  ]
         mean3D, ang_deviation3D, _, _, _, _ = circ_stat( results_mean3D.loc[:,'ORI_3D'] )
         ang_deviation3D                    *= STD_factor
-        ang_deviation3D                     = min(ang_deviation3D, 180)
+        ang_deviation3D                     = np.min([ang_deviation3D, 180])
         
         # ciruclar median 3D
         lower_bound                         = (median3D - smad3D) % 360
         upper_bound                         = (median3D + smad3D) % 360
-        results_median3D                    = results_new.loc[ (results_new['ORI_3D']>=lower_bound) & (results_new['ORI_3D']<=upper_bound)  ]
+        if lower_bound<upper_bound:
+            results_median3D                = results_new.loc[ (results_new['ORI_3D']>=lower_bound) & (results_new['ORI_3D']<=upper_bound)  ]
+        else:   # case were upper bound went over 360° and is thus set to something >0 ..
+            results_median3D                = results_new.loc[ (results_new['ORI_3D']>=lower_bound) | (results_new['ORI_3D']<=upper_bound)  ]
         _, _, _, median3D, _, smad3D        = circ_stat( results_median3D.loc[:,'ORI_3D'] )
         smad3D                             *= SMAD_factor
-        smad3D                              = min(smad3D, 180)
+        smad3D                              = np.min([smad3D, 180])
 
     else:
         cull_string                         = 'data not culled'
@@ -1250,19 +1326,20 @@ def ppol_eval(input_file):
     dof_median3D                     = len(x_median3D) - 5
     Xsq_red_median3D                 = np.sum( (residual_median3D / y_sigma_median3D) ** 2) / dof_median3D
     
+    fits_mean2D[0]                   = fits_mean2D[0]   % 360                   # Ppol fits for station orientation: >=0° & <360°
+    fits_median2D[0]                 = fits_median2D[0] % 360
+    fits_mean3D[0]                   = fits_mean3D[0]   % 360
+    fits_median3D[0]                 = fits_median3D[0] % 360
+
     FIT_STD_factor                   = errors['ppol_fit']
     fits_err_mean2D                  = fits_err_mean2D   * FIT_STD_factor
     fits_err_median2D                = fits_err_median2D * FIT_STD_factor
     fits_err_mean3D                  = fits_err_mean3D   * FIT_STD_factor
     fits_err_median3D                = fits_err_median3D * FIT_STD_factor
-    if not np.isnan(fits_err_mean2D[0]):
-        fits_err_mean2D[0]   = min(180, fits_err_mean2D[0])
-    if not np.isnan(fits_err_median2D[0]):
-        fits_err_median2D[0] = min(180, fits_err_median2D[0])
-    if not np.isnan(fits_err_mean3D[0]):
-        fits_err_mean3D[0]   = min(180, fits_err_mean3D[0])
-    if not np.isnan(fits_err_median3D[0]):
-        fits_err_median3D[0] = min(180, fits_err_median3D[0])
+    fits_err_mean2D[0]               = np.min([180, fits_err_mean2D[0]  ])     # because a maximum error of 180° is sane (if error is nan, nan is minimum)
+    fits_err_median2D[0]             = np.min([180, fits_err_median2D[0]])
+    fits_err_mean3D[0]               = np.min([180, fits_err_mean3D[0]  ])
+    fits_err_median3D[0]             = np.min([180, fits_err_median3D[0]])
 
 
 
@@ -1284,8 +1361,8 @@ def ppol_eval(input_file):
 
     statistic = [u'%s %s APPLIED: %s' % (len(conditions_apply), conditions_str, ', '.join(conditions_apply)),
                  u'' ,
-                 u'RETAINED %3d OUT OF %5s INDIVIDUAL MEASUREMENTS (USED!=0, %s), coming from'                                  % (len(indices_used_all_unique), len(results_all), cull_string) ,
-                 u'         %3d OUT OF %5s UNIQUE EARTHQUAKES'                                                                  % (len(unique_earthquakes_new), len(unique_earthquakes_all)) ,
+                 u'RETAINED %4d OUT OF %5d INDIVIDUAL MEASUREMENTS (USED!=0, %s), coming from'                                  % (len(indices_used_all_unique), len(results_all), cull_string) ,
+                 u'         %4d OUT OF %5d UNIQUE EARTHQUAKES'                                                                  % (len(unique_earthquakes_new), len(unique_earthquakes_all)) ,
                  u'' ,
                  u'Orientations-2D (N --> %s):'                                                                                 % N_comp,
                  u'    - mean       = %5.1f\u00B1%4.1f (%s\u03C3, n=%4d)'                                                       % (mean2D,   ang_deviation2D, STD_factor,   len(results_mean2D)) ,
@@ -1302,7 +1379,7 @@ def ppol_eval(input_file):
                  u'USED: 0 -> not used, 1 -> mean2D, 2 -> median2D, 4 -> mean3D, 8 -> median3D. E.g., 15 -> all (1+2+4+8) ..' ,
                  u'Timestamp: %s'                                                                                               % timestamp]
 
-    # create good-looking output
+    # create good-looking output for later
     len_max_line  = max( [len(line) for line in statistic] )
     formatter_str = "\n#   | %-" + str(len_max_line) + 's |'
 
@@ -1322,21 +1399,21 @@ def ppol_eval(input_file):
 
             if line[:5].lstrip().isdigit():
 
-                new_digit = 0
+                used = 0
                 if k-1 in indices_used_mean2D:
-                    new_digit += 1
+                    used += 1
                 if k-1 in indices_used_median2D:
-                    new_digit += 2
+                    used += 2
                 if k-1 in indices_used_mean3D:
-                    new_digit += 4
+                    used += 4
                 if k-1 in indices_used_median3D:
-                    new_digit += 8
+                    used += 8
                 
                 # assign correct `#USED` factor to `results_new` for later output
                 if k-1 in indices_used_all_unique:
-                    results_new.loc[k-1,'#USED'] = '%5s' % new_digit
+                    results_new.loc[k-1,'#USED'] = '%5s' % used
 
-                line = '%5s' % new_digit + line[5:]
+                line = '%5s' % used + line[5:]
                     
             fp_out.write(line)
 
@@ -1357,7 +1434,7 @@ def ppol_eval(input_file):
                 fp_out.write(line)
                 k += 1
 
-            if k-1>=len(indices_used_all_unique):   # avoid writing out earlier statistics
+            if k-1>=len(indices_used_all_unique):   # avoid writing out earlier statistics, too
                 break
 
         for line in statistic:
@@ -1368,15 +1445,11 @@ def ppol_eval(input_file):
     ### PLOT STATION ORIENTATIONS
     results = [[x_mean2D,   y_mean2D,   y_sigma_mean2D,   mean2D,   ang_deviation2D, fits_mean2D,   fits_err_mean2D,   'Mean 2D',   len(results_mean2D),   ],
                [x_median2D, y_median2D, y_sigma_median2D, median2D, smad2D,          fits_median2D, fits_err_median2D, 'Median 2D', len(results_median2D), ],
-               [x_mean3D,   y_mean3D,   y_sigma_mean3D,   mean3D,   ang_deviation3D, fits_mean3D,   fits_err_mean3D,   'Mean 3D',   len(results_mean2D),   ],
-               [x_median3D, y_median3D, y_sigma_median3D, median3D, smad3D,          fits_median3D, fits_err_median3D, 'Median 3D', len(results_median2D), ]]
+               [x_mean3D,   y_mean3D,   y_sigma_mean3D,   mean3D,   ang_deviation3D, fits_mean3D,   fits_err_mean3D,   'Mean 3D',   len(results_mean3D),   ],
+               [x_median3D, y_median3D, y_sigma_median3D, median3D, smad3D,          fits_median3D, fits_err_median3D, 'Median 3D', len(results_median3D), ]]
 
     # Figure instance
-    if Z_comp:
-        nrows = 2
-    else:
-        nrows = 1
-    fig, axes = plt.subplots(figsize=(12,4*nrows), nrows=nrows, ncols=2)
+    fig, axes = plt.subplots(figsize=(12,8), nrows=2, ncols=2)
     fig.suptitle('Ppol results for station: %s' % station, fontsize=15)
 
     # Helper function
@@ -1428,15 +1501,15 @@ def ppol_eval(input_file):
         else:
             ax.fill_between(x_linspace, average-average_err,       average+average_err,       facecolor='seagreen', alpha=0.2)
         
-        # errors of individual measurements
-        ax.errorbar(x_data, y_data, yerr=y_sigmas, fmt='ko', ls='', markersize=1, elinewidth=1, capsize=2, label='Individual Measurements')
-        
         # plot average result
         ax.plot([0,360], [average, average], ls='-', c='seagreen', label=r'%s=(%5.1f$\pm$%4.1f)$^{\circ}$, n=%s' % (title, average, average_err, n))
 
         # plot Ppol results
         ax.plot([0,360], [fits[0], fits[0]], ls='-', c='orange',   label=r'%s=(%5.1f$\pm$%4.1f)$^{\circ}$, n=%s' % ('Ppol-fit: A1', fits[0], fits_err[0], n))
 
+        # plot individual measurements + their errors
+        ax.errorbar(x_data, y_data, yerr=y_sigmas, fmt='ko', ls='', markersize=2, elinewidth=1, capsize=2, label='Individual Measurements')
+        
         # ppol fit function - making sure that above 360° and below 0° plots are correct
         for n, array in enumerate(_split_into_connecting_parts(index_correct)):
             if n==0:
@@ -1461,28 +1534,24 @@ def ppol_eval(input_file):
         ylims.append( ax.get_ylim() )
 
         # make sure x- and y-labels are only plotted once
-        if nrows == 2:
-            if m==0:                # upper left
-                ax.set_ylabel(r'%s orientation clock. from North ($^{\circ}$)' % N_comp, fontsize=10)
-            if m==1:                # upper right
-                pass
-            if m==2 or nrows==1:    # lower left
-                ax.set_xlabel(r'Event backazimuth $\Theta$ ($^{\circ}$)', fontsize=10)          
-                ax.set_ylabel(r'%s orientation clock. from North ($^{\circ}$)' % N_comp, fontsize=10)
-            if m==3:                # lower right
-                ax.set_xlabel(r'Event backazimuth $\Theta$ ($^{\circ}$)', fontsize=10)          
-        
-        else:
-            if m==0:                # upper left
-                ax.set_xlabel(r'Event backazimuth $\Theta$ ($^{\circ}$)', fontsize=10)          
-                ax.set_ylabel(r'%s orientation clock. from North ($^{\circ}$)' % N_comp, fontsize=10)
-            if m==1:                # upper right
-                ax.set_xlabel(r'Event backazimuth $\Theta$ ($^{\circ}$)', fontsize=10)      
+        if m==0:                # upper left
+            ax.set_ylabel(r'%s orientation clock. from North ($^{\circ}$)' % N_comp, fontsize=10)
+        if m==1:                # upper right
+            pass
+        if m==2:               # lower left
+            ax.set_xlabel(r'Event backazimuth $\Theta$ ($^{\circ}$)', fontsize=10)          
+            ax.set_ylabel(r'%s orientation clock. from North ($^{\circ}$)' % N_comp, fontsize=10)
+        if m==3:                # lower right
+            ax.set_xlabel(r'Event backazimuth $\Theta$ ($^{\circ}$)', fontsize=10)          
 
-    best_ylim = np.array( [max(np.array(ylims)[:,0]), max(np.array(ylims)[:,1])] )
+
+    best_ylim = np.array( [min(np.array(ylims)[:,0]), max(np.array(ylims)[:,1])] )
     for ax in axes.flatten():
-        if best_ylim[1]-best_ylim[0]<1:   # case only nans as angles were originally given (ylim thus something like [0.04, -0.04])
+        if best_ylim[1]-best_ylim[0]<1:         # case only nan as angles were originally given (ylim thus something like [0.04, -0.04])
             ax.set_ylim( -15,15 )
+        elif best_ylim[1]-best_ylim[0]>=180:    # when large ylim, please use 45° multiplier because results are more intuitive to read
+            ax.set_ylim( best_ylim )
+            ax.yaxis.set_major_locator(plt.MultipleLocator(45))
         else:
             ax.set_ylim( best_ylim )
 
@@ -1603,11 +1672,11 @@ def ppol_main():
         event_time    = catalog[l].preferred_origin().time              or catalog.events[l].origins[0].time 
         event_lat     = catalog[l].preferred_origin().latitude          or catalog.events[l].origins[0].latitude
         event_lon     = catalog[l].preferred_origin().longitude         or catalog.events[l].origins[0].longitude
-        event_dep     = catalog[l].preferred_origin().depth/1000.       or catalog.events[l].origins[0].depth/1000.         # in km
+        event_dep     = catalog[l].preferred_origin().depth/1000.       or catalog.events[l].origins[0].depth/1000.     # in km
         event_mag     = catalog[l].preferred_magnitude().mag            or catalog[l].magnitudes[0].mag           
         event_magtype = catalog[l].preferred_magnitude().magnitude_type or catalog[l].magnitudes[0].magnitude_type
         event_dist_m, AZ_stat2event, AZ_event2stat = gps2dist_azimuth(station_lat, station_lon, event_lat, event_lon, a=6378137.0, f=0.0033528106647474805)
-        event_dist_epic                            = kilometer2degrees(event_dist_m/1000., radius=6371)     # in degree
+        event_dist_epic                            = kilometer2degrees(event_dist_m/1000., radius=6371)                 # in degree
         event_dist_km = event_dist_m/1000.
         event_BAZth   = AZ_stat2event
 
@@ -1629,7 +1698,7 @@ def ppol_main():
                     start_ppol_window = phase_arrival - preset
                     end_ppol_window   = phase_arrival + offset
 
-                    # find desired data. In the end, have stream with at least 3 components, e.g. 'ZNE' or 'Z12' or 'ZXY'
+                    # find desired data. In the end, have stream with at least 2 or 3 components (if Z-component specified), e.g. 'ZNE' or 'Z12' or '12'
                     stream_ppol = Stream()
                     for k, stream in enumerate(files_container):
                         for m, trace in enumerate(stream):
@@ -1638,10 +1707,14 @@ def ppol_main():
                                     #print('Added stream')
                                     stream_ppol += read(files[k])[m:m+1]
 
-                    if len(stream_ppol)<3:
-                        continue
+                    num_unique_comps = [tr.id for tr in stream_ppol]
+                    if Z_comp:
+                        if len(num_unique_comps)<3:
+                            continue
                     else:
-                        print('Processing event: %s (preset=%ss, offset=%ss)' % (event_time.strftime('%Y-%m-%dT%H:%M:%S'), preset, offset))
+                        if len(num_unique_comps)<2:
+                            continue
+                    print('Processing event: %s (preset=%ss, offset=%ss)' % (event_time.strftime('%Y-%m-%dT%H:%M:%S'), preset, offset))
 
                     # pre-process waveforms
                     if linear:
@@ -1734,7 +1807,7 @@ def ppol_main():
                             title        = '%s_EQ%s_%s%s_Phase%s_Preset%s_Offset%s_Filter%s' % (net_sta_cha_ID, event_time.strftime('%Y-%m-%dT%H:%M:%S'), event_magtype, event_mag, phase_name, preset, offset, filter_string)
                             outfile_plot = os.path.join( output_dir_plot, title+'.png' )
                             print(outfile_plot)
-                            ppol_plot(N_trace, E_trace, Z_trace, ppol_results=ppol_results, verticals=[phase_arrival], outfile_plot=outfile_plot)
+                            ppol_plot(N_trace, E_trace, Z_trace, ppol_results=ppol_results, verticals=[phase_arrival], outfile_plot=outfile_plot, show=False)
 
 
 
@@ -1765,6 +1838,7 @@ if __name__ == "__main__":
     ## ONLY RUN EVALUATION OF PPOL-CALCULATIONS BASED ON STATISTICS SECTION IN CONFIG FILE AND SAVE STATION ORIENTATION PLOT
     input_file = '/home/scholz/Desktop/ppol_test/results_ppol/YV.RR29.00_ppol_results_all.txt'
     ppol_eval(input_file)
+
 
     #st=read()
     #ppol_plot(st[1], st[2], st[0])
