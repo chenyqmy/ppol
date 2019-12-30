@@ -261,7 +261,7 @@ def covariance_matrix(*observables, demean_before=True, bias=False):
     try:
         matrix.shape[1]
     except IndexError:      # can't index number of columns because they are different for the rows --> not same length of passed data
-        sys.exit( "ERROR:     Lengths of arrays of observable don't match." )
+        sys.exit( "ERROR: Lengths of observables don't match." )
     
 
     ### de-meaning
@@ -269,7 +269,9 @@ def covariance_matrix(*observables, demean_before=True, bias=False):
         # centered data matrix with columns as observables (2 or 3) and rows as observations i .. N
         mean        = matrix.mean(axis=1)   # mean along rows
         matrix      = (matrix.T - mean).T   # remove mean from rows with tiny hack
-    # calculate covariance matrix : Y'*Y/N (biased) OR Y'*Y/(N-1) (unbiased) 
+    
+
+    ### Calculate covariance matrix : Y'*Y/N (biased) OR Y'*Y/(N-1) (unbiased) 
     cova_matrix = np.cov( matrix, bias=bias )
     
     return cova_matrix
@@ -487,6 +489,7 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
                                          --> real part will be interpreted as relative position on x-axis,
                                              so (0.5+0j) will plot a vertical line in the middle of the x-axis.
                                              Imaginery part is neglected.
+    `legend_loc`: - position of legend, by default automaically determined. Choose e.g. 'upper left' or 'lower right' or ...
     `axis`     : - if passed, all will be plotted into this axis and returned and next two options are ignored.                                            
     `outfile`  : - (absolut) path where plot shall be saved. Use endings like '.pdf' or '.png'
     `show`     : - if True (default), plot will be shown, otherwise not until the next show=True command ;)
@@ -539,7 +542,7 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
     if len(data_labels)!=len(y):    # not same amount of entries (also true if none given)
         
         if all(isinstance(ele, Trace) for ele in y):
-            labels = [trace.id if trace.data.any() else None for trace in y]
+            labels = [trace.id if trace.data.any() else None for trace in y]    # empty data don't get a label
 
         else:
             labels = ['Data %s' % (i+1) for i in range(len(y))]
@@ -549,7 +552,7 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
 
 
 
-    ### Data plotting
+    ### Data plotting (empty data are not plotted)
     for j, data in enumerate(y):
 
         if isinstance(data, Trace):
@@ -963,12 +966,13 @@ def ppol_calc(comp_1, comp_2, comp_Z=None, fix_angles='EQ', Xoffset_in_samples_f
              eig_vec_2D, eig_val_2D, eig_vec_3D, eig_val_3D
 
     return output
-def ppol_plot(comp_N, comp_E, comp_Z=[], ppol_results=None, title='', verticals=(), outfile_plot=None, show=True):
+def ppol_plot(comp_N, comp_E, comp_Z=None, ppol_results=None, title='', verticals=(), outfile_plot=None, show=True):
     
 
         """
         PLOT INDIVIDUAL PPOL-MEASUREMENT
 
+        Either provide num,py lists or Obspy traces.
         Always plots 2-D angle
         Expects that all traces have same start time and same amount of samples!
         """
@@ -1007,8 +1011,7 @@ def ppol_plot(comp_N, comp_E, comp_Z=[], ppol_results=None, title='', verticals=
         st     = Stream(traces=(comp_Z, comp_N, comp_E))
         N_data = comp_N.data
         E_data = comp_E.data
-        Z_data = comp_Z.data
-
+        Z_data = comp_Z.data        # will be empty if no Z was given
 
 
         ### Ppol (either give or retrieve)
@@ -1065,8 +1068,8 @@ def ppol_plot(comp_N, comp_E, comp_Z=[], ppol_results=None, title='', verticals=
         
         xx      = np.linspace(-maxi, maxi, 100)
         yy      = 1/np.tan(BAZ_2D*np.pi/180) * xx
-        yy_be   = 1/np.tan((BAZ_2D-phi_err_2D)*np.pi/180) * xx
-        yy_af   = 1/np.tan((BAZ_2D+phi_err_2D)*np.pi/180) * xx
+        yy_be   = 1/np.tan((BAZ_2D-BAZ_err_2D)*np.pi/180) * xx
+        yy_af   = 1/np.tan((BAZ_2D+BAZ_err_2D)*np.pi/180) * xx
         
         x       = maxi/2*np.sin( (BAZ_2D-7)*np.pi/180 )
         y       = maxi/2*np.cos( (BAZ_2D-7)*np.pi/180 )
