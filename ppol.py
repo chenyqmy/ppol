@@ -1,14 +1,28 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
-#-----------------------------------------------------------------------
-#   Filename:  ppol.py
-""" Calculate P-wave polarizations on EQ data, using Python & ObsPy. """
-#   Author:    John - Robert Scholz
-#   Email:     john.robert.scholz@gmail.com
-#   Date:      December 2019
-#   License:   TBD
-#-----------------------------------------------------------------------
+# Copyright 2019 John-Robert Scholz
+#
+# This file is part of Ppol.
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
+# -*- coding: utf-8 -*-
 
 
 #####  python modules import  #####
@@ -386,9 +400,7 @@ def circ_stat(*angles, axis = None):
 
     ### CIRCUCLAR MEAN
     mean_rad = np.arctan2( np.mean( np.sin(angles_rad),axis ), np.mean( np.cos(angles_rad),axis ) )
-    mean     = mean_rad * 180/np.pi
-    if mean < 0:
-        mean += 360 
+    mean     = (mean_rad * 180/np.pi) % 360
 
     # calc length of  mean resultant vector of  circular distribution
     if np.ma.isMaskedArray(angles_rad) and angles_rad.mask.shape!=():
@@ -409,9 +421,7 @@ def circ_stat(*angles, axis = None):
 
     ### CIRCULAR MEDIAN
     median_rad = np.arctan2( np.median( np.sin(angles_rad),axis ), np.median( np.cos(angles_rad),axis ) )
-    median     = median_rad * 180/np.pi
-    if median < 0:
-        median += 360   
+    median     = (median_rad * 180/np.pi) % 360
 
     mad_rad = np.arctan2( np.median( np.absolute(np.sin(angles_rad-median_rad)) ), np.median( np.absolute( np.cos(angles_rad-median_rad) )) )
     mad = mad_rad * 180/np.pi
@@ -421,9 +431,16 @@ def circ_stat(*angles, axis = None):
 
     ### RETURN
     return mean, ang_deviation, circ_STD, median, mad, smad
+def fit_function1(x, a, b, c, d, e):
+    
+    """
+    `x` data should be in radiants.
+    """
+    
+    return a + b * np.sin(x) + c * np.cos(x) + d * np.sin(2*x) + e * np.cos(2*x)    # 
 
 # Illustrational
-class Arrow3D(FancyArrowPatch):
+class _Arrow3D(FancyArrowPatch):
     """
     Needed for nice arrow heads in `ppol_plot`.
     Hack found online.
@@ -437,6 +454,149 @@ class Arrow3D(FancyArrowPatch):
         xs, ys, zs = proj3d.proj_transform(xs3d, ys3d, zs3d, renderer.M)
         self.set_positions((xs[0],ys[0]),(xs[1],ys[1]))
         FancyArrowPatch.draw(self, renderer)
+def _station_orientation_plot(parameters, outfile=None, show=True):
+
+    """
+    Helper function to create the station orientation plots
+    based on the applied selection criteria (section 
+    conditions in config file).
+
+    Do not use it directly, use instread `ppol_eval()`.
+    """
+
+    # Figure instance
+    fig, axes = plt.subplots(figsize=(12,8), nrows=2, ncols=2)
+    fig.suptitle('Ppol results', fontsize=15)
+
+    # Helper function
+    def _plot_axis_station_orientation(ax, x_data, y_data, y_sigmas, average, average_err, fits, fits_err, title, n, N_comp):
+        def _split_into_connecting_parts(array, distance=1):
+            i    = 0
+            last = 0
+
+            while True:
+                try:
+                    if array[i+1]-array[i] != distance:
+                        yield array[last:i+1]
+                        last = i+1
+                
+                    i += 1
+                        
+                except: # last index reached
+                    yield array[last:]
+                    break
+
+
+        # variables
+        x_linspace     = np.linspace(0, 360, 361)
+        y_fit          = fit_function1(x_linspace*np.pi/180, *fits)
+        index_correct  = np.where((y_fit>=0) & (y_fit< 360))[0]
+        index_ncorrect = np.where((y_fit< 0) | (y_fit>=360))[0]
+
+
+        # set-up
+        ax.set_title(title, fontsize=12)
+        ax.set_xlim( [0,360] )
+        ax.grid(lw=0.25)
+        ax.xaxis.set_ticks( np.arange(0,361,45) )
+
+
+        # shadow average error regions - making sure that above 360° and below 0° plots are correct
+        if fits[0]+fits_err[0]>=360:
+            ax.fill_between(x_linspace, 0,                         (fits[0]+fits_err[0])%360, facecolor='orange', alpha=0.2)
+            ax.fill_between(x_linspace, fits[0]-fits_err[0],       360,                       facecolor='orange', alpha=0.2)
+        elif fits[0]-fits_err[0]<0:
+            ax.fill_between(x_linspace, 0,                         fits[0]+fits_err[0],       facecolor='orange', alpha=0.2)        
+            ax.fill_between(x_linspace, (fits[0]-fits_err[0])%360, 360,                       facecolor='orange', alpha=0.2)
+        else:
+            ax.fill_between(x_linspace, fits[0]-fits_err[0],       fits[0]+fits_err[0],       facecolor='orange', alpha=0.2)
+
+        if average+average_err>=360:
+            ax.fill_between(x_linspace, 0,                         (average+average_err)%360, facecolor='seagreen', alpha=0.2)
+            ax.fill_between(x_linspace, average-average_err,       360,                       facecolor='seagreen', alpha=0.2)
+        elif average-average_err<0:
+            ax.fill_between(x_linspace, 0,                         average+average_err,       facecolor='seagreen', alpha=0.2)      
+            ax.fill_between(x_linspace, (average-average_err)%360, 360,                       facecolor='seagreen', alpha=0.2)
+        else:
+            ax.fill_between(x_linspace, average-average_err,       average+average_err,       facecolor='seagreen', alpha=0.2)
+        
+
+        # plot average result
+        ax.plot([0,360], [average, average], ls='-', c='seagreen', label=r'%s=(%5.1f$\pm$%4.1f)$^{\circ}$, n=%s' % (title, average, average_err, n))
+
+
+        # plot Ppol results
+        ax.plot([0,360], [fits[0], fits[0]], ls='-', c='orange',   label=r'%s=(%5.1f$\pm$%4.1f)$^{\circ}$, n=%s' % ('Ppol-fit: A1', fits[0], fits_err[0], n))
+
+
+        # plot individual measurements + their errors 
+        ax.errorbar(x_data, y_data, yerr=y_sigmas, fmt='ko', ls='', markersize=2, elinewidth=1, capsize=2, label='Individual Measurements')
+        if np.any(y_data+y_sigmas>360):     # making sure error above 360° are continued at 0°
+            ax.errorbar(x_data, y_data-360, yerr=y_sigmas, fmt='ko', ls='', markersize=2, elinewidth=1, capsize=2, label=None)
+            ax.set_ylim(0,360)
+        if np.any(y_data-y_sigmas<0):     # making sure error below 0° are from 360° downwards
+            ax.errorbar(x_data, y_data+360, yerr=y_sigmas, fmt='ko', ls='', markersize=2, elinewidth=1, capsize=2, label=None)
+            ax.set_ylim(0,360)
+
+
+        # ppol fit function - making sure that above 360° and below 0° plots are correct
+        for n, array in enumerate(_split_into_connecting_parts(index_correct)):
+            if n==0:
+                ax.plot(x_linspace[array], (fit_function1(x_linspace[array]*np.pi/180, *fits)), ls='--',  c='orange', label=r'orient($\Theta$)=A1+A2 sin($\Theta$)+A3 cos($\Theta$)+A4 sin(2$\Theta$)+A5 cos(2$\Theta$)')
+            else:
+                ax.plot(x_linspace[array], (fit_function1(x_linspace[array]*np.pi/180, *fits)), ls='--',  c='orange')
+        for array in _split_into_connecting_parts(index_ncorrect):
+            ax.plot(x_linspace[array], (fit_function1(x_linspace[array]*np.pi/180, *fits))%360, ls='--',  c='orange')
+
+
+        # order legend
+        handles, labels = ax.get_legend_handles_labels()
+        labels, handles = zip(*sorted(zip(labels, handles), key=lambda t: t[0]))
+        ax.legend(handles, labels, loc='upper right', prop={'size':6})
+    
+        return ax
+
+
+    # Plot axes
+    ylims = []
+    for m, ax in enumerate(axes.flatten()):
+
+        ax = _plot_axis_station_orientation(ax, *parameters[m])
+        ylims.append( ax.get_ylim() )
+
+        # make sure x- and y-labels are only plotted once
+        if m==0:                # upper left
+            ax.set_ylabel(r'%s orientation clock. from North ($^{\circ}$)' % (parameters[m][-1]), fontsize=10)
+        if m==1:                # upper right
+            pass
+        if m==2:               # lower left
+            ax.set_xlabel(r'Event backazimuth $\Theta$ ($^{\circ}$)', fontsize=10)          
+            ax.set_ylabel(r'%s orientation clock. from North ($^{\circ}$)' % (parameters[m][-1]), fontsize=10)
+        if m==3:                # lower right
+            ax.set_xlabel(r'Event backazimuth $\Theta$ ($^{\circ}$)', fontsize=10)          
+
+
+    # setting correct ylim for all 4 axes
+    best_ylim = np.array( [np.min(np.array(ylims)), np.max(np.array(ylims))] )
+    best_ylim = [ max(0,best_ylim[0]), min(360,best_ylim[1]) ]  # limit maximum ylim range to 0..360°
+    for ax in axes.flatten():
+        if best_ylim[1]-best_ylim[0]<1:         # case only nan as angles were originally given (ylim thus something like [0.04, -0.04])
+            ax.set_ylim( -15,15 )
+        elif best_ylim[1]-best_ylim[0]>=180:    # when large ylim, please use 45° multiplier because results are more intuitive to read
+            ax.set_ylim( best_ylim )
+            ax.yaxis.set_major_locator(plt.MultipleLocator(45))
+        else:
+            ax.set_ylim( best_ylim )
+
+
+    # Closing
+    plt.tight_layout(rect=[0, 0.03, 1, 0.95])
+    if outfile:
+        plt.savefig(outfile)
+
+    if show:        
+        plt.show()
+    plt.close()
 def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel='x-axis', ylabel='y-axis', x_invert=False, y_invert=False, xlim=(), ylim=(), verts=(), legend_loc='best', axis=False, outfile=None, show=True):
 
     """
@@ -493,7 +653,7 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
     `axis`     : - if passed, all will be plotted into this axis and returned and next two options are ignored.                                            
     `outfile`  : - (absolut) path where plot shall be saved. Use endings like '.pdf' or '.png'
     `show`     : - if True (default), plot will be shown, otherwise not until the next show=True command ;)
-                 - if False, figure instance of matplotlib will be returned so it can be further used
+                 - if False, matplotlib figure instance of is returned so it can be further used
                  - no matter the status of `show`, if an `outfile` is specified a plot will be saved
 
     NOTES:
@@ -666,18 +826,22 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
     plt.tight_layout()
 
     if outfile:
-        plt.savefig(outfile, bbox_inches='tight', dpi=300)
+        plt.savefig(outfile)
 
     if show:        
         plt.show()
     else:
         return fig
+    plt.close()
 
 # P-wave polarization
 def ppol_fit(func, BAZs, Orients, sigma=None, absolute_sigma=True, p0=None):
 
     """
-    PERFORM PPOL FIT VIA FIT FCUNTION `FUNC`
+    PERFORM PPOL FIT VIA FIT FUNCTION `func`.
+    (a function itself returning y-values in radiants)
+
+    `BAZs` and `Orients` in degrees, not radiants.
 
     Check:
     https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.curve_fit.html
@@ -1105,7 +1269,7 @@ def ppol_plot(comp_N, comp_E, comp_Z=None, ppol_results=None, title='', vertical
         ax2.plot([-maxi, maxi], [0, 0], 'k', lw=1)                              # centered horizontal line
         ax2.plot([0, 0], [-maxi, maxi], 'k', lw=1)                              # centered vertical line
         ax2.scatter(E_data, N_data, s=7, c=colours)                             # data
-        a = FancyArrowPatch([E_data[-1],N_data[-1]], [10*E_data[-1]-9*E_data[-2],10*N_data[-1]-9*N_data[-2]], mutation_scale=15, lw=1.5, arrowstyle="-|>", color=colours[-1])
+        a = FancyArrowPatch([E_data[-1],N_data[-1]], [10*E_data[-1]-9*E_data[-2],10*N_data[-1]-9*N_data[-2]], mutation_scale=20, lw=1.5, arrowstyle="-|>", color=colours[-1])
         ax2.add_artist(a)
         ax2.plot( xx, yy, 'indianred', lw=1.5)                                  # PHI results
                 
@@ -1164,13 +1328,13 @@ def ppol_plot(comp_N, comp_E, comp_Z=None, ppol_results=None, title='', vertical
             ax3.plot([-maxi, maxi], [0, 0], 'k', lw=1)
             ax3.plot( [0, 0], [-maxi, maxi], 'k', lw=1)
             ax3.scatter(R_data, Z_data, s=5, c=colours)
-            a = FancyArrowPatch([R_data[-1],Z_data[-1]], [10*R_data[-1]-9*R_data[-2],10*Z_data[-1]-9*Z_data[-2]], mutation_scale=18, lw=1.5, arrowstyle="-|>", color=colours[-1])
+            a = FancyArrowPatch([R_data[-1],Z_data[-1]], [10*R_data[-1]-9*R_data[-2],10*Z_data[-1]-9*Z_data[-2]], mutation_scale=20, lw=1.5, arrowstyle="-|>", color=colours[-1])
             ax3.add_artist(a)
             ax3.plot( xx, yy, 'indianred', lw=1.5)
 
             # Angle arc + arrow head
             ax3.add_patch( Arc([0,0], maxi,  maxi, 90, -INC_2D, 0, color='indianred', lw=1.5, zorder=10 ))
-            a = FancyArrowPatch([x,y], [x2,y2], mutation_scale=20, lw=1.5, arrowstyle="-|>", color="indianred", zorder=15)
+            a = FancyArrowPatch([x,y], [x2,y2], mutation_scale=20, lw=1.5, arrowstyle="-|>", color="indianred")
             ax3.add_artist(a)
             
             # Legend
@@ -1208,9 +1372,9 @@ def ppol_plot(comp_N, comp_E, comp_Z=None, ppol_results=None, title='', vertical
             eigvecs  = [ unit_vector(eigvecs[:,0]), unit_vector(eigvecs[:,1]), unit_vector(eigvecs[:,2]) ]
             for l, eigvec in enumerate( eigvecs ):
                 length = (0.7-l*0.15) * max_dist/2      # arbitrary length, not related to actual eigen values
-                a = Arrow3D(np.array( [mean_E,eigvec[1]] )*length,
-                            np.array( [mean_N,eigvec[0]] )*length,
-                            np.array( [mean_Z,eigvec[2]] )*length,
+                a = _Arrow3D(np.array( [mean_E,eigvec[1]] )*length,
+                             np.array( [mean_N,eigvec[0]] )*length,
+                             np.array( [mean_Z,eigvec[2]] )*length,
                             mutation_scale=20, lw=1.5, arrowstyle="-|>", color="indianred", zorder=20)
                 ax4.add_artist(a)
 
@@ -1288,7 +1452,7 @@ def ppol_eval(input_file):
     if culling:
         cull_string                         = 'data culled'
 
-        # ciruclar mean 2D
+        # circular mean 2D
         lower_bound                         = (mean2D - ang_deviation2D) % 360
         upper_bound                         = (mean2D + ang_deviation2D) % 360
         if lower_bound<upper_bound:
@@ -1299,7 +1463,7 @@ def ppol_eval(input_file):
         ang_deviation2D                    *= STD_factor
         ang_deviation2D                     = np.min([ang_deviation2D, 180])
         
-        # ciruclar median 2D
+        # circular median 2D
         lower_bound                         = (median2D - smad2D) % 360
         upper_bound                         = (median2D + smad2D) % 360
         if lower_bound<upper_bound:
@@ -1310,7 +1474,7 @@ def ppol_eval(input_file):
         smad2D                             *= SMAD_factor
         smad2D                              = np.min([smad2D, 180])
         
-        # ciruclar mean 3D
+        # circular mean 3D
         lower_bound                         = (mean3D - ang_deviation3D) % 360
         upper_bound                         = (mean3D + ang_deviation3D) % 360
         if lower_bound<upper_bound:
@@ -1321,7 +1485,7 @@ def ppol_eval(input_file):
         ang_deviation3D                    *= STD_factor
         ang_deviation3D                     = np.min([ang_deviation3D, 180])
         
-        # ciruclar median 3D
+        # circular median 3D
         lower_bound                         = (median3D - smad3D) % 360
         upper_bound                         = (median3D + smad3D) % 360
         if lower_bound<upper_bound:
@@ -1343,15 +1507,12 @@ def ppol_eval(input_file):
 
 
     ### PPOL FIT ANISOTROPY AND DIPPING DISCONTINUITIES
-    def func(x, a, b, c , d, e):
-        return a + b * np.sin(x) + c * np.cos(x) + d * np.sin(2*x) + e * np.cos(2*x)    # `x` should be in radiant
-
     x_mean2D                         = results_mean2D['EVE_BAZ']
     y_mean2D                         = results_mean2D['ORI_2D']
     y_sigma_mean2D                   = results_mean2D['BAZ_ERR_2D']
     initial_guesses                  = [mean2D, 1, 1, 1, 1]
-    fits_mean2D, fits_err_mean2D     = ppol_fit(func, x_mean2D, y_mean2D, sigma=y_sigma_mean2D, p0=initial_guesses)
-    residual_mean2D                  = y_mean2D-func(x_mean2D, *fits_mean2D)
+    fits_mean2D, fits_err_mean2D     = ppol_fit(fit_function1, x_mean2D, y_mean2D, sigma=y_sigma_mean2D, p0=initial_guesses)
+    residual_mean2D                  = y_mean2D-fit_function1(x_mean2D, *fits_mean2D)
     dof_mean2D                       = len(x_mean2D) - 5
     Xsq_red_mean2D                   = np.sum( (residual_mean2D / y_sigma_mean2D) ** 2) / dof_mean2D
     
@@ -1359,8 +1520,8 @@ def ppol_eval(input_file):
     y_median2D                       = results_median2D['ORI_2D']
     y_sigma_median2D                 = results_median2D['BAZ_ERR_2D']
     initial_guesses                  = [median2D, 1, 1, 1, 1]
-    fits_median2D, fits_err_median2D = ppol_fit(func, x_median2D, y_median2D, sigma=y_sigma_median2D, p0=initial_guesses)
-    residual_median2D                = y_median2D-func(x_median2D, *fits_median2D)
+    fits_median2D, fits_err_median2D = ppol_fit(fit_function1, x_median2D, y_median2D, sigma=y_sigma_median2D, p0=initial_guesses)
+    residual_median2D                = y_median2D-fit_function1(x_median2D, *fits_median2D)
     dof_median2D                     = len(x_median2D) - 5
     Xsq_red_median2D                 = np.sum( (residual_median2D / y_sigma_median2D) ** 2) / dof_median2D
     
@@ -1368,8 +1529,8 @@ def ppol_eval(input_file):
     y_mean3D                         = results_mean3D['ORI_3D']
     y_sigma_mean3D                   = results_mean3D['BAZ_ERR_3D']
     initial_guesses                  = [mean3D, 1, 1, 1, 1]
-    fits_mean3D, fits_err_mean3D     = ppol_fit(func, x_mean3D, y_mean3D, sigma=y_sigma_mean3D, p0=initial_guesses)
-    residual_mean3D                  = y_mean3D-func(x_mean3D, *fits_mean3D)
+    fits_mean3D, fits_err_mean3D     = ppol_fit(fit_function1, x_mean3D, y_mean3D, sigma=y_sigma_mean3D, p0=initial_guesses)
+    residual_mean3D                  = y_mean3D-fit_function1(x_mean3D, *fits_mean3D)
     dof_mean3D                       = len(x_mean3D) - 5
     Xsq_red_mean3D                   = np.sum( (residual_mean3D / y_sigma_mean3D) ** 2) / dof_mean3D
     
@@ -1377,22 +1538,26 @@ def ppol_eval(input_file):
     y_median3D                       = results_median3D['ORI_3D']
     y_sigma_median3D                 = results_median3D['BAZ_ERR_3D']
     initial_guesses                  = [median3D, 1, 1, 1, 1]
-    fits_median3D, fits_err_median3D = ppol_fit(func, x_median3D, y_median3D, sigma=y_sigma_median3D, p0=initial_guesses)
-    residual_median3D                = y_median3D-func(x_median3D, *fits_median3D)
+    fits_median3D, fits_err_median3D = ppol_fit(fit_function1, x_median3D, y_median3D, sigma=y_sigma_median3D, p0=initial_guesses)
+    residual_median3D                = y_median3D-fit_function1(x_median3D, *fits_median3D)
     dof_median3D                     = len(x_median3D) - 5
     Xsq_red_median3D                 = np.sum( (residual_median3D / y_sigma_median3D) ** 2) / dof_median3D
     
-    fits_mean2D[0]                   = fits_mean2D[0]   % 360                   # Ppol fits for station orientation: >=0° & <360°
+    # Ppol fits: A1 must be >=0° & <360° (for very bad fits it's not)
+    fits_mean2D[0]                   = fits_mean2D[0]   % 360                   
     fits_median2D[0]                 = fits_median2D[0] % 360
     fits_mean3D[0]                   = fits_mean3D[0]   % 360
     fits_median3D[0]                 = fits_median3D[0] % 360
 
+    # assing chosen sigma multiplicator
     FIT_STD_factor                   = errors['ppol_fit']
     fits_err_mean2D                  = fits_err_mean2D   * FIT_STD_factor
     fits_err_median2D                = fits_err_median2D * FIT_STD_factor
     fits_err_mean3D                  = fits_err_mean3D   * FIT_STD_factor
     fits_err_median3D                = fits_err_median3D * FIT_STD_factor
-    fits_err_mean2D[0]               = np.min([180, fits_err_mean2D[0]  ])     # because a maximum error of 180° is sane (if error is nan, nan is minimum)
+    
+    # there is such thing as maximum error, 180°     (if error is nan, nan is minimum)
+    fits_err_mean2D[0]               = np.min([180, fits_err_mean2D[0]  ])     #
     fits_err_median2D[0]             = np.min([180, fits_err_median2D[0]])
     fits_err_mean3D[0]               = np.min([180, fits_err_mean3D[0]  ])
     fits_err_median3D[0]             = np.min([180, fits_err_median3D[0]])
@@ -1409,7 +1574,7 @@ def ppol_eval(input_file):
                                            indices_used_mean3D   + \
                                            indices_used_median3D ))
 
-    results_new             = results_new.loc[indices_used_all_unique,:]    # becasue culling may have thrown out some measurements
+    results_new             = results_new.loc[indices_used_all_unique,:]        # because culling may have thrown out some measurements
     unique_earthquakes_all  = sorted( set( results_all.loc[:,'EVE_TIME'] ))
     unique_earthquakes_new  = sorted( set( results_new.loc[:,'EVE_TIME'] ))
     conditions_str          = ['CONDITION' if len(conditions_apply)==1 else 'CONDITIONS' for _ in range(1)][0]
@@ -1432,7 +1597,7 @@ def ppol_eval(input_file):
                  u'    - median     = %5.1f\u00B1%5.1f (%s\u03C3, n=%4d)'                                                       % (median3D, smad3D,  SMAD_factor,          len(results_median3D)) ,
                  u'    - fit median = %5.1f\u00B1%5.1f (%s\u03C3, n=%4d, A2=%4.1f, A3=%4.1f, A4=%4.1f, A5=%4.1f, Xsq_red=%4.f)' % ((fits_median3D[0], fits_err_median3D[0], FIT_STD_factor, len(results_median3D)) + tuple(fits_median3D[1:]) + (Xsq_red_median3D,)) ,
                  u'' ,
-                 u"USED: - -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all .." ,
+                 u"USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all .." ,
                  u'Timestamp: %s'                                                                                               % timestamp]
 
     # create good-looking output for later
@@ -1455,7 +1620,7 @@ def ppol_eval(input_file):
 
             if line[:5].lstrip().isdigit():
 
-                used = '-'
+                used = '0'
                 if k-1 in indices_used_mean2D:
                     used  = 'a'
                 if k-1 in indices_used_median2D:
@@ -1486,7 +1651,7 @@ def ppol_eval(input_file):
     with open(output_retained_file, 'w') as fp_out:
 
         for line in lines:
-            if not line.startswith('    -'):
+            if not line.startswith('    0'):
                 fp_out.write(line)
                 k += 1
 
@@ -1498,131 +1663,13 @@ def ppol_eval(input_file):
 
 
 
-    ### PLOT STATION ORIENTATIONS
-    results = [[x_mean2D,   y_mean2D,   y_sigma_mean2D,   mean2D,   ang_deviation2D, fits_mean2D,   fits_err_mean2D,   'Mean 2D',   len(results_mean2D),   ],
-               [x_median2D, y_median2D, y_sigma_median2D, median2D, smad2D,          fits_median2D, fits_err_median2D, 'Median 2D', len(results_median2D), ],
-               [x_mean3D,   y_mean3D,   y_sigma_mean3D,   mean3D,   ang_deviation3D, fits_mean3D,   fits_err_mean3D,   'Mean 3D',   len(results_mean3D),   ],
-               [x_median3D, y_median3D, y_sigma_median3D, median3D, smad3D,          fits_median3D, fits_err_median3D, 'Median 3D', len(results_median3D), ]]
+    ### PLOT STATION ORIENTATION
+    results = [[x_mean2D,   y_mean2D,   y_sigma_mean2D,   mean2D,   ang_deviation2D, fits_mean2D,   fits_err_mean2D,   '%s Mean 2D '  % station, len(results_mean2D),   N_comp],
+               [x_median2D, y_median2D, y_sigma_median2D, median2D, smad2D,          fits_median2D, fits_err_median2D, '%s Median 2D' % station, len(results_median2D), N_comp],
+               [x_mean3D,   y_mean3D,   y_sigma_mean3D,   mean3D,   ang_deviation3D, fits_mean3D,   fits_err_mean3D,   '%s Mean 3D'   % station, len(results_mean3D),   N_comp],
+               [x_median3D, y_median3D, y_sigma_median3D, median3D, smad3D,          fits_median3D, fits_err_median3D, '%s Median 3D' % station, len(results_median3D), N_comp]]
 
-    # Figure instance
-    fig, axes = plt.subplots(figsize=(12,8), nrows=2, ncols=2)
-    fig.suptitle('Ppol results for station: %s' % station, fontsize=15)
-
-    # Helper function
-    def _plot_axis_station_orientation(ax, x_data, y_data, y_sigmas, average, average_err, fits, fits_err, title, n):
-
-        def _split_into_connecting_parts(array, distance=1):
-            i    = 0
-            last = 0
-
-            while True:
-                try:
-                    if array[i+1]-array[i] != distance:
-                        yield array[last:i+1]
-                        last = i+1
-                
-                    i += 1
-                        
-                except: # last index reached
-                    yield array[last:]
-                    break
-
-        x_linspace     = np.linspace(0, 360, 500)
-        y_fit          = func(x_linspace*np.pi/180, *fits)
-        index_correct  = np.where((y_fit>=0) & (y_fit< 360))[0]
-        index_ncorrect = np.where((y_fit< 0) | (y_fit>=360))[0]
-
-        # set-up
-        ax.set_title(title, fontsize=12)
-        ax.set_xlim( [0,360] )
-        ax.grid(lw=0.25)
-        ax.xaxis.set_ticks( np.arange(0,361,45) )
-
-        # shadow average error regions - making sure that above 360° and below 0° plots are correct
-        if fits[0]+fits_err[0]>=360:
-            ax.fill_between(x_linspace, 0,                         (fits[0]+fits_err[0])%360, facecolor='orange', alpha=0.2)
-            ax.fill_between(x_linspace, fits[0]-fits_err[0],       360,                       facecolor='orange', alpha=0.2)
-        elif fits[0]-fits_err[0]<0:
-            ax.fill_between(x_linspace, 0,                         fits[0]+fits_err[0],       facecolor='orange', alpha=0.2)        
-            ax.fill_between(x_linspace, (fits[0]-fits_err[0])%360, 360,                       facecolor='orange', alpha=0.2)
-        else:
-            ax.fill_between(x_linspace, fits[0]-fits_err[0],       fits[0]+fits_err[0],       facecolor='orange', alpha=0.2)
-
-        if average+average_err>=360:
-            ax.fill_between(x_linspace, 0,                         (average+average_err)%360, facecolor='seagreen', alpha=0.2)
-            ax.fill_between(x_linspace, average-average_err,       360,                       facecolor='seagreen', alpha=0.2)
-        elif average-average_err<0:
-            ax.fill_between(x_linspace, 0,                         average+average_err,       facecolor='seagreen', alpha=0.2)      
-            ax.fill_between(x_linspace, (average-average_err)%360, 360,                       facecolor='seagreen', alpha=0.2)
-        else:
-            ax.fill_between(x_linspace, average-average_err,       average+average_err,       facecolor='seagreen', alpha=0.2)
-        
-        # plot average result
-        ax.plot([0,360], [average, average], ls='-', c='seagreen', label=r'%s=(%5.1f$\pm$%4.1f)$^{\circ}$, n=%s' % (title, average, average_err, n))
-
-        # plot Ppol results
-        ax.plot([0,360], [fits[0], fits[0]], ls='-', c='orange',   label=r'%s=(%5.1f$\pm$%4.1f)$^{\circ}$, n=%s' % ('Ppol-fit: A1', fits[0], fits_err[0], n))
-
-        # plot individual measurements + their errors 
-        ax.errorbar(x_data, y_data, yerr=y_sigmas, fmt='ko', ls='', markersize=2, elinewidth=1, capsize=2, label='Individual Measurements')
-        if np.any(y_data+y_sigmas>360):     # making sure error above 360° are continued at 0°
-            ax.errorbar(x_data, y_data-360, yerr=y_sigmas, fmt='ko', ls='', markersize=2, elinewidth=1, capsize=2, label=None)
-            ax.set_ylim(0,360)
-        if np.any(y_data-y_sigmas<0):     # making sure error below 0° are from 360° downwards
-            ax.errorbar(x_data, y_data+360, yerr=y_sigmas, fmt='ko', ls='', markersize=2, elinewidth=1, capsize=2, label=None)
-            ax.set_ylim(0,360)
-
-        # ppol fit function - making sure that above 360° and below 0° plots are correct
-        for n, array in enumerate(_split_into_connecting_parts(index_correct)):
-            if n==0:
-                ax.plot(x_linspace[array], (func(x_linspace[array]*np.pi/180, *fits)), ls='--',  c='orange', label=r'orient($\Theta$)=A1+A2 sin($\Theta$)+A3 cos($\Theta$)+A4 sin(2$\Theta$)+A5 cos(2$\Theta$)')
-            else:
-                ax.plot(x_linspace[array], (func(x_linspace[array]*np.pi/180, *fits)), ls='--',  c='orange')
-        for array in _split_into_connecting_parts(index_ncorrect):
-            ax.plot(x_linspace[array], (func(x_linspace[array]*np.pi/180, *fits))%360, ls='--',  c='orange')
-
-
-        # order legend
-        handles, labels = ax.get_legend_handles_labels()
-        labels, handles = zip(*sorted(zip(labels, handles), key=lambda t: t[0]))
-        ax.legend(handles, labels, loc='upper right', prop={'size':6})
-    
-        return ax
-    
-    # Plot axes
-    ylims = []
-    for m, ax in enumerate(axes.flatten()):
-        ax = _plot_axis_station_orientation(ax, *results[m])
-        ylims.append( ax.get_ylim() )
-
-        # make sure x- and y-labels are only plotted once
-        if m==0:                # upper left
-            ax.set_ylabel(r'%s orientation clock. from North ($^{\circ}$)' % N_comp, fontsize=10)
-        if m==1:                # upper right
-            pass
-        if m==2:               # lower left
-            ax.set_xlabel(r'Event backazimuth $\Theta$ ($^{\circ}$)', fontsize=10)          
-            ax.set_ylabel(r'%s orientation clock. from North ($^{\circ}$)' % N_comp, fontsize=10)
-        if m==3:                # lower right
-            ax.set_xlabel(r'Event backazimuth $\Theta$ ($^{\circ}$)', fontsize=10)          
-
-
-    best_ylim = np.array( [min(np.array(ylims)[:,0]), max(np.array(ylims)[:,1])] )
-    best_ylim = [ max(0,best_ylim[0]), min(360,best_ylim[1]) ]  # limit maximum ylim range to 0..360°
-    for ax in axes.flatten():
-        if best_ylim[1]-best_ylim[0]<1:         # case only nan as angles were originally given (ylim thus something like [0.04, -0.04])
-            ax.set_ylim( -15,15 )
-        elif best_ylim[1]-best_ylim[0]>=180:    # when large ylim, please use 45° multiplier because results are more intuitive to read
-            ax.set_ylim( best_ylim )
-            ax.yaxis.set_major_locator(plt.MultipleLocator(45))
-        else:
-            ax.set_ylim( best_ylim )
-
-    # Rest
-    plt.tight_layout(rect=[0, 0.03, 1, 0.95])
-    plt.savefig(output_retained_plot)
-    #plt.show()
-    plt.close()
+    _station_orientation_plot(results, outfile=output_retained_plot, show=False)
 
 
 
@@ -1910,11 +1957,11 @@ if __name__ == "__main__":
 
 
     ## RUN THE MAIN SHOW
-    ppol_main()
+    #ppol_main()
 
 
     ## ONLY RUN EVALUATION OF PPOL-CALCULATIONS BASED ON STATISTICS SECTION IN CONFIG FILE AND SAVE STATION ORIENTATION PLOT
-    #ppol_eval( '/home/scholz/Desktop/ppol_test/results_ppol/YV.RR29.00_ppol_results_all.txt' )
+    ppol_eval( '/home/scholz/Desktop/ppol_test/results_ppol/YV.RR29.00_ppol_results_all.txt' )
 
 
     #st=read()
