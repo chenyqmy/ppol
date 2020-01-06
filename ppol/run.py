@@ -350,7 +350,8 @@ def ppol_eval(config_file, ppol_results_file_all):
     print()
     print(u'CALCULATED STATISTIC AND ADDED SUMMARY TO RESULTS FILE. HERE (SOME OF) THE RETAINED MEASUREMENTS:')
     with pd.option_context("display.max_rows", 200):
-        columns = ['#USED', 'EVE_TIME','EVE_MAG', 'EVE_BAZ', 'BAZ_2D', 'ORI_2D', 'BAZ_ERR_2D', 'BAZ_3D', 'ORI_3D', 'BAZ_ERR_3D', 'INC_2D', 'INC_3D', 'SNR_HOR', 'SNR_RZp', 'POL_3D', 'POL_HOR', 'POL_RZp']
+        # implement that one the chosen condition columns will be displayed
+        columns = ['#USED', 'EVE_TIME','EVE_MAG', 'EVE_BAZ', 'BAZ_2D', 'ORI_2D', 'BAZ_ERR_2D', 'BAZ_3D', 'ORI_3D', 'BAZ_ERR_3D', 'INC_2D', 'INC_3D', 'SNR_HOR_2D', 'POL_HOR_2D']
         print( results_new.loc[:,columns] )
     print()
     print(u'STATISTICS FOR %s:' % station)
