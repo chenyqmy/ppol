@@ -59,6 +59,276 @@ from ppol import util, core
 
 
 # P-wave polarization (wrappers to make all measurements & get statistics)
+def ppol_main(config_file):
+
+    """
+    PERFORM ALL NEEDED PPOL TASKS
+    -----------------------------
+
+
+    Also calls, at the end, `ppol_eval()` to determine
+    statistics for chosen station.
+    """
+
+    now = time.time()
+
+
+
+    ### CONFIG VARIABLES
+    params                     = util.read_config(config_file=config_file)
+    
+    data_folder                = params['general']['waveform_data']['data_folder']
+    file_pattern               = params['general']['waveform_data']['file_pattern']
+    network_ID                 = params['general']['station']['network_ID']
+    station_ID                 = params['general']['station']['station_ID']
+    channel_ID                 = params['general']['station']['channel_ID']
+    station_lat                = params['general']['station']['latitude']
+    station_lon                = params['general']['station']['longitude']
+    station_ele                = params['general']['station']['elevation']
+    
+    Z_comp                     = params['general']['components']['Z_comp']
+    N_comp                     = params['general']['components']['N_comp']
+    E_comp                     = params['general']['components']['E_comp']
+    catalog_file               = params['general']['catalog_file']
+    output_dir                 = params['general']['output_dir']
+    save_individual_ppol_plots = params['general']['save_individual_ppol_plots']
+    
+    v_model                    = params['phase']['v_model']
+    phase_list                 = params['phase']['phase_list']
+    
+    linear                     = params['pre_processing']['linear']
+    demean                     = params['pre_processing']['demean']
+    taper                      = params['pre_processing']['taper']
+    
+    filters                    = params['measurement']['filters']
+    presets                    = params['measurement']['presets']
+    offsets                    = params['measurement']['offsets']
+
+
+
+    ### OTHER VARIABLES
+    files           = util.get_files(data_folder, pattern=file_pattern)
+    net_sta_cha_ID  = '%s.%s.%s' % (network_ID, station_ID, channel_ID)
+    outfile_text    = os.path.join( output_dir, '%s_ppol_results_file_all.txt' % net_sta_cha_ID)
+    if save_individual_ppol_plots:
+        output_dir_plot = os.path.join(output_dir, 'individual_ppol_plots')
+        if os.path.exists(output_dir_plot):
+            shutil.rmtree(output_dir_plot)
+        os.makedirs( output_dir_plot )
+
+
+    measurements    = []
+    print()
+    print('----------' + len(net_sta_cha_ID)*'-')
+    print(u'PPOL for: %s' % net_sta_cha_ID)
+    print('----------' + len(net_sta_cha_ID)*'-')
+
+
+
+    ### READ CATALOG
+    try:
+        catalog = read_events( catalog_file )
+        print()
+        print(catalog)
+        #print(catalog.__str__(print_all=True))
+    except Exception as err:
+        print(u"ERROR: Seems likes there is no (proper) catalog file given:")
+        print(err)
+        sys.exit()
+
+
+
+    ### READ FILES' META-DATA (headonly=True)
+    files_container = []
+    for file in files:
+        try:
+            files_container.append( read(file, headonly=True) )
+        except:
+            pass
+
+
+
+    ### LOOP STATION / EVENT / PHASE / FILTER PAIRS and CALCULATE PPOL FOR EACH
+    header          = u'#USED           ID    STA_LAT    STA_LON  STA_ELE             EVE_TIME    EVE_LAT    EVE_LON    EVE_DEP  EVE_MAG  EVE_EPI  EVE_DIS  EVE_BAZ  PHA_NAM  PHA_INC  PHA_TTs              PHA_ARR  FILTER                PRESET  OFFSET  BAZ_2D  ORI_2D  BAZ_ERR_2D  BAZ_3D  ORI_3D  BAZ_ERR_3D  INC_2D  INC_ERR_2D  INC_3D  INC_ERR_3D   SNR_HOR_2D       SNR_3D   SNR_RZp_2D   SNR_RZp_3D  POL_HOR_2D  POL_3D  POL_RZp_2D  POL_RZp_3D'
+    line_formatter  = u'%5d  %11s  %9.4f  %9.4f  %7.1f  %15s  %9.4f  %9.4f  %9.1f  %7.1f  %7.1f  %7.1f  %7.1f  %7s  %7.1f  %7.1f  %15s  %-20s  %6.1f  %6.1f  %6.1f  %6.1f  %10.1f  %6.1f  %6.1f  %10.1f  %6.1f  %10.1f  %6.1f  %10.1f  %11.1f  %11.1f  %11.1f  %11.1f  %10.3f  %6.3f  %10.3f  %10.3f'
+    print()
+    print(u'Running Analysis:')
+
+    for l, event in enumerate(catalog):
+
+        # event parameter
+        event_time    = catalog[l].preferred_origin().time              or catalog.events[l].origins[0].time 
+        event_lat     = catalog[l].preferred_origin().latitude          or catalog.events[l].origins[0].latitude
+        event_lon     = catalog[l].preferred_origin().longitude         or catalog.events[l].origins[0].longitude
+        event_dep     = catalog[l].preferred_origin().depth/1000.       or catalog.events[l].origins[0].depth/1000.     # in km
+        event_mag     = catalog[l].preferred_magnitude().mag            or catalog[l].magnitudes[0].mag           
+        event_magtype = catalog[l].preferred_magnitude().magnitude_type or catalog[l].magnitudes[0].magnitude_type
+        event_dist_m, AZ_stat2event, AZ_event2stat = gps2dist_azimuth(station_lat, station_lon, event_lat, event_lon, a=6378137.0, f=0.0033528106647474805)
+        event_dist_epic                            = kilometer2degrees(event_dist_m/1000., radius=6371)                 # in degree
+        event_dist_km = event_dist_m/1000.
+        event_BAZth   = AZ_stat2event
+
+        # theoretical travel time and incidence angle. For more, check:
+        # https://docs.obspy.org/packages/autogen/obspy.taup.helper_classes.Arrival.html#obspy.taup.helper_classes.Arrival
+        model    = TauPyModel(model=v_model)
+        arrivals = model.get_travel_times_geo(event_dep, event_lat, event_lon, station_lat, station_lon, phase_list=phase_list)
+
+        for arrival in arrivals:
+
+            phase_name    = arrival.name
+            phase_INCth   = arrival.incident_angle  
+            phase_TT      = arrival.time
+            phase_arrival = UTCDateTime(event_time) + phase_TT
+            
+            for preset in presets:
+                for offset in offsets:
+
+                    start_ppol_window = phase_arrival - preset
+                    end_ppol_window   = phase_arrival + offset
+
+                    # find desired data. In the end, have stream with at least 2 or 3 components (if Z-component specified), e.g. 'ZNE' or 'Z12' or '12'
+                    stream_ppol = Stream()
+                    for k, stream in enumerate(files_container):
+                        for m, trace in enumerate(stream):
+                            if net_sta_cha_ID in trace.id:
+                                if trace.stats.starttime<=start_ppol_window and trace.stats.endtime>=end_ppol_window:
+                                    #print('Added stream')
+                                    stream_ppol += read(files[k])[m:m+1]
+
+                    # implement that condition works even with hydrophone channels
+                    num_unique_comps = [tr.id for tr in stream_ppol]
+                    if Z_comp:
+                        if len(num_unique_comps)<3:
+                            continue
+                    else:
+                        if len(num_unique_comps)<2:
+                            continue
+
+                    # Check if any filter is given (also if no filtering is wished, a filter must be specified)
+                    if not filters:
+                        print(u'WARNING: Ppol Main: At least one filter must be given to run calculations.')
+                        print(u'                    If no filtering is wished, set one filter to `False`.')
+                        sys.exit()
+                    else:
+                        print('Processing event: %s (preset=%ss, offset=%ss)' % (event_time.strftime('%Y-%m-%dT%H:%M:%S'), preset, offset))
+
+                    # loop of specified filter. For each, run `ppol_calc`
+                    for filter_num in filters.keys():
+                        stream_ppol_filt = stream_ppol.copy()
+                        filter_type      = filters[filter_num]['type']
+                        filter_options   = filters[filter_num]['options']
+                        filter_string    = filters[filter_num]['string']
+
+                        if not filter_type or filter_type.lower()=='none':
+                            pass
+                        else:
+                            # pre-process waveforms if a valid filter is specified
+                            if linear:
+                                stream_ppol_filt.detrend('linear')
+                            if demean:
+                                stream_ppol_filt.detrend('demean')
+                            if taper:
+                                stream_ppol_filt.taper(taper['max_percentage'], **taper['options'])
+                            stream_ppol_filt.filter(filter_type, **filter_options)
+                        stream_ppol_filt.trim(starttime=start_ppol_window, endtime=end_ppol_window)             # all traces important to have same start time & number of samples! 
+
+                        if Z_comp or Z_comp.lower()=='none':
+                            Z_trace = stream_ppol_filt.select(channel=Z_comp)[0]
+                        else:
+                            Z_trace = Trace(np.array([]))
+                        N_trace = stream_ppol_filt.select(channel=N_comp)[0]
+                        E_trace = stream_ppol_filt.select(channel=E_comp)[0]
+
+                        # ppol_calc
+                        ppol_results = core.ppol_calc(N_trace.data, E_trace.data, Z_trace.data)
+                        BAZ_2D       = ppol_results[0]
+                        BAZ_err_2D   = ppol_results[1]
+                        BAZ_3D       = ppol_results[2]
+                        BAZ_err_3D   = ppol_results[3]
+                        INC_2D       = ppol_results[4]
+                        INC_err_2D   = ppol_results[5]
+                        INC_3D       = ppol_results[6]
+                        INC_err_3D   = ppol_results[7]
+                        SNR_HOR_2D   = ppol_results[8]
+                        SNR_3D       = ppol_results[9]
+                        SNR_RZp_2D   = ppol_results[10]
+                        SNR_RZp_3D   = ppol_results[11]
+                        POL_HOR_2D   = ppol_results[12]
+                        POL_3D       = ppol_results[13]
+                        POL_RZp_2D   = ppol_results[14]
+                        POL_RZp_3D   = ppol_results[15]
+
+                        # calculate station (mis-)orientation
+                        orientation_2D = (event_BAZth-BAZ_2D) % 360             # Clockwise from geographic North to stated `N_comp` in config file
+                        orientation_3D = (event_BAZth-BAZ_3D) % 360             # Clockwise from geographic North to stated `N_comp` in config file
+
+                        # get together measurement information
+                        measurement    = 0                                           ,\
+                                         net_sta_cha_ID                              ,\
+                                         station_lat                                 ,\
+                                         station_lon                                 ,\
+                                         station_ele                                 ,\
+                                         event_time.strftime('%Y-%m-%dT%H:%M:%S')    ,\
+                                         event_lat                                   ,\
+                                         event_lon                                   ,\
+                                         event_dep                                   ,\
+                                         event_mag                                   ,\
+                                         event_dist_epic                             ,\
+                                         event_dist_km                               ,\
+                                         event_BAZth                                 ,\
+                                         phase_name                                  ,\
+                                         phase_INCth                                 ,\
+                                         phase_TT                                    ,\
+                                         phase_arrival.strftime('%Y-%m-%dT%H:%M:%S') ,\
+                                         filter_string                               ,\
+                                         preset                                      ,\
+                                         offset                                      ,\
+                                         BAZ_2D                                      ,\
+                                         orientation_2D                              ,\
+                                         BAZ_err_2D                                  ,\
+                                         BAZ_3D                                      ,\
+                                         orientation_3D                              ,\
+                                         BAZ_err_3D                                  ,\
+                                         INC_2D                                      ,\
+                                         INC_err_2D                                  ,\
+                                         INC_3D                                      ,\
+                                         INC_err_3D                                  ,\
+                                         SNR_HOR_2D                                  ,\
+                                         SNR_3D                                      ,\
+                                         SNR_RZp_2D                                  ,\
+                                         SNR_RZp_3D                                  ,\
+                                         POL_HOR_2D                                  ,\
+                                         POL_3D                                      ,\
+                                         POL_RZp_2D                                  ,\
+                                         POL_RZp_3D                
+
+                        # store measurements
+                        measurements.append( line_formatter % measurement )
+                        #print( line_formatter % measurement )
+
+                        # create outplot, if wished
+                        if save_individual_ppol_plots:
+                            title        = '%s_EQ%s_%s%s_Phase%s_Preset%s_Offset%s_Filter%s' % (net_sta_cha_ID, event_time.strftime('%Y-%m-%dT%H:%M:%S'), event_magtype, event_mag, phase_name, preset, offset, filter_string)
+                            outfile_plot = os.path.join( output_dir_plot, title+'.png' )
+                            core.ppol_plot(N_trace, E_trace, Z_trace, ppol_results=ppol_results, verticals=[phase_arrival], outfile_plot=outfile_plot, show=False)
+                            print(outfile_plot)
+
+
+
+    ### OUTPUT FILE
+    np.savetxt(outfile_text, measurements, fmt='%s', header=header, comments='')
+
+
+
+    ### ADD STATISTICS TO RESULTS & PLOT STATION ORIENTATION
+    ppol_eval(config_file, outfile_text)
+    print(outfile_text)
+
+
+
+    ### FINAL OUTPUT SHELL  
+    print()
+    print(u'Done in:   %s (h:m:s).' % util.sec2hms( time.time()-now ))
 def ppol_eval(config_file, ppol_results_file_all):
 
     """
@@ -361,275 +631,6 @@ def ppol_eval(config_file, ppol_results_file_all):
     print(u'Created files:')
     print(output_retained_file)
     print(output_retained_plot)
-def ppol_main(config_file):
-
-    """
-    PERFORM ALL NEEDED PPOL TASKS
-    -----------------------------
-
-
-    Also calls, at the end, `ppol_eval()` to determine
-    statistics for chosen station.
-    """
-
-    now = time.time()
-
-
-
-    ### CONFIG VARIABLES
-    params                     = util.read_config(config_file=config_file)
-    
-    data_folder                = params['general']['waveform_data']['data_folder']
-    file_pattern               = params['general']['waveform_data']['file_pattern']
-    network_ID                 = params['general']['station']['network_ID']
-    station_ID                 = params['general']['station']['station_ID']
-    channel_ID                 = params['general']['station']['channel_ID']
-    station_lat                = params['general']['station']['latitude']
-    station_lon                = params['general']['station']['longitude']
-    station_ele                = params['general']['station']['elevation']
-    
-    Z_comp                     = params['general']['components']['Z_comp']
-    N_comp                     = params['general']['components']['N_comp']
-    E_comp                     = params['general']['components']['E_comp']
-    catalog_file               = params['general']['catalog_file']
-    output_dir                 = params['general']['output_dir']
-    save_individual_ppol_plots = params['general']['save_individual_ppol_plots']
-    
-    v_model                    = params['phase']['v_model']
-    phase_list                 = params['phase']['phase_list']
-    
-    linear                     = params['pre_processing']['linear']
-    demean                     = params['pre_processing']['demean']
-    taper                      = params['pre_processing']['taper']
-    
-    filters                    = params['measurement']['filters']
-    presets                    = params['measurement']['presets']
-    offsets                    = params['measurement']['offsets']
-
-
-
-    ### OTHER VARIABLES
-    files           = util.get_files(data_folder, pattern=file_pattern)
-    net_sta_cha_ID  = '%s.%s.%s' % (network_ID, station_ID, channel_ID)
-    outfile_text    = os.path.join( output_dir, '%s_ppol_results_file_all.txt' % net_sta_cha_ID)
-    if save_individual_ppol_plots:
-        output_dir_plot = os.path.join(output_dir, 'individual_ppol_plots')
-        if os.path.exists(output_dir_plot):
-            shutil.rmtree(output_dir_plot)
-        os.makedirs( output_dir_plot )
-
-
-    measurements    = []
-    print()
-    print('----------' + len(net_sta_cha_ID)*'-')
-    print(u'PPOL for: %s' % net_sta_cha_ID)
-    print('----------' + len(net_sta_cha_ID)*'-')
-
-
-
-    ### READ CATALOG
-    try:
-        catalog = read_events( catalog_file )
-        print()
-        print(catalog)
-        #print(catalog.__str__(print_all=True))
-    except Exception as err:
-        print(u"ERROR: Seems likes there is no (proper) catalog file given:")
-        print(err)
-        sys.exit()
-
-
-
-    ### READ FILES' META-DATA (headonly=True)
-    files_container = []
-    for file in files:
-        try:
-            files_container.append( read(file, headonly=True) )
-        except:
-            pass
-
-
-
-    ### LOOP STATION / EVENT / PHASE / FILTER PAIRS and CALCULATE PPOL FOR EACH
-    header          = u'#USED           ID    STA_LAT    STA_LON  STA_ELE             EVE_TIME    EVE_LAT    EVE_LON    EVE_DEP  EVE_MAG  EVE_EPI  EVE_DIS  EVE_BAZ  PHA_NAM  PHA_INC  PHA_TTs              PHA_ARR  FILTER                PRESET  OFFSET  BAZ_2D  ORI_2D  BAZ_ERR_2D  BAZ_3D  ORI_3D  BAZ_ERR_3D  INC_2D  INC_ERR_2D  INC_3D  INC_ERR_3D   SNR_HOR_2D       SNR_3D   SNR_RZp_2D   SNR_RZp_3D  POL_HOR_2D  POL_3D  POL_RZp_2D  POL_RZp_3D'
-    line_formatter  = u'%5d  %11s  %9.4f  %9.4f  %7.1f  %15s  %9.4f  %9.4f  %9.1f  %7.1f  %7.1f  %7.1f  %7.1f  %7s  %7.1f  %7.1f  %15s  %-20s  %6.1f  %6.1f  %6.1f  %6.1f  %10.1f  %6.1f  %6.1f  %10.1f  %6.1f  %10.1f  %6.1f  %10.1f  %11.1f  %11.1f  %11.1f  %11.1f  %10.3f  %6.3f  %10.3f  %10.3f'
-    print()
-    print(u'Running Analysis:')
-
-    for l, event in enumerate(catalog):
-
-        # event parameter
-        event_time    = catalog[l].preferred_origin().time              or catalog.events[l].origins[0].time 
-        event_lat     = catalog[l].preferred_origin().latitude          or catalog.events[l].origins[0].latitude
-        event_lon     = catalog[l].preferred_origin().longitude         or catalog.events[l].origins[0].longitude
-        event_dep     = catalog[l].preferred_origin().depth/1000.       or catalog.events[l].origins[0].depth/1000.     # in km
-        event_mag     = catalog[l].preferred_magnitude().mag            or catalog[l].magnitudes[0].mag           
-        event_magtype = catalog[l].preferred_magnitude().magnitude_type or catalog[l].magnitudes[0].magnitude_type
-        event_dist_m, AZ_stat2event, AZ_event2stat = gps2dist_azimuth(station_lat, station_lon, event_lat, event_lon, a=6378137.0, f=0.0033528106647474805)
-        event_dist_epic                            = kilometer2degrees(event_dist_m/1000., radius=6371)                 # in degree
-        event_dist_km = event_dist_m/1000.
-        event_BAZth   = AZ_stat2event
-
-        # theoretical travel time and incidence angle. For more, check:
-        # https://docs.obspy.org/packages/autogen/obspy.taup.helper_classes.Arrival.html#obspy.taup.helper_classes.Arrival
-        model    = TauPyModel(model=v_model)
-        arrivals = model.get_travel_times_geo(event_dep, event_lat, event_lon, station_lat, station_lon, phase_list=phase_list)
-
-        for arrival in arrivals:
-
-            phase_name    = arrival.name
-            phase_INCth   = arrival.incident_angle  
-            phase_TT      = arrival.time
-            phase_arrival = UTCDateTime(event_time) + phase_TT
-            
-            for preset in presets:
-                for offset in offsets:
-
-                    start_ppol_window = phase_arrival - preset
-                    end_ppol_window   = phase_arrival + offset
-
-                    # find desired data. In the end, have stream with at least 2 or 3 components (if Z-component specified), e.g. 'ZNE' or 'Z12' or '12'
-                    stream_ppol = Stream()
-                    for k, stream in enumerate(files_container):
-                        for m, trace in enumerate(stream):
-                            if net_sta_cha_ID in trace.id:
-                                if trace.stats.starttime<=start_ppol_window and trace.stats.endtime>=end_ppol_window:
-                                    #print('Added stream')
-                                    stream_ppol += read(files[k])[m:m+1]
-
-                    num_unique_comps = [tr.id for tr in stream_ppol]
-                    if Z_comp:
-                        if len(num_unique_comps)<3:
-                            continue
-                    else:
-                        if len(num_unique_comps)<2:
-                            continue
-
-                    # Check if any filter is given (also if no filtering is wished, a filter must be specified)
-                    if not filters:
-                        print(u'WARNING: Ppol Main: At least one filter must be given to run calculations.')
-                        print(u'                    If no filtering is wished, set one filter to `False`.')
-                        sys.exit()
-                    else:
-                        print('Processing event: %s (preset=%ss, offset=%ss)' % (event_time.strftime('%Y-%m-%dT%H:%M:%S'), preset, offset))
-
-                    # loop of specified filter. For each, run `ppol_calc`
-                    for filter_num in filters.keys():
-                        stream_ppol_filt = stream_ppol.copy()
-                        filter_type      = filters[filter_num]['type']
-                        filter_options   = filters[filter_num]['options']
-                        filter_string    = filters[filter_num]['string']
-
-                        if not filter_type or filter_type.lower()=='none':
-                            pass
-                        else:
-                            # pre-process waveforms if a valid filter is specified
-                            if linear:
-                                stream_ppol_filt.detrend('linear')
-                            if demean:
-                                stream_ppol_filt.detrend('demean')
-                            if taper:
-                                stream_ppol_filt.taper(taper['max_percentage'], **taper['options'])
-                            stream_ppol_filt.filter(filter_type, **filter_options)
-                        stream_ppol_filt.trim(starttime=start_ppol_window, endtime=end_ppol_window)             # all traces important to have same start time & number of samples! 
-
-                        if Z_comp or Z_comp.lower()=='none':
-                            Z_trace = stream_ppol_filt.select(channel=Z_comp)[0]
-                        else:
-                            Z_trace = Trace(np.array([]))
-                        N_trace = stream_ppol_filt.select(channel=N_comp)[0]
-                        E_trace = stream_ppol_filt.select(channel=E_comp)[0]
-
-                        # ppol_calc
-                        ppol_results = core.ppol_calc(N_trace.data, E_trace.data, Z_trace.data)
-                        BAZ_2D       = ppol_results[0]
-                        BAZ_err_2D   = ppol_results[1]
-                        BAZ_3D       = ppol_results[2]
-                        BAZ_err_3D   = ppol_results[3]
-                        INC_2D       = ppol_results[4]
-                        INC_err_2D   = ppol_results[5]
-                        INC_3D       = ppol_results[6]
-                        INC_err_3D   = ppol_results[7]
-                        SNR_HOR_2D   = ppol_results[8]
-                        SNR_3D       = ppol_results[9]
-                        SNR_RZp_2D   = ppol_results[10]
-                        SNR_RZp_3D   = ppol_results[11]
-                        POL_HOR_2D   = ppol_results[12]
-                        POL_3D       = ppol_results[13]
-                        POL_RZp_2D   = ppol_results[14]
-                        POL_RZp_3D   = ppol_results[15]
-
-                        # calculate station (mis-)orientation
-                        orientation_2D = (event_BAZth-BAZ_2D) % 360             # Clockwise from geographic North to stated `N_comp` in config file
-                        orientation_3D = (event_BAZth-BAZ_3D) % 360             # Clockwise from geographic North to stated `N_comp` in config file
-
-                        # get together measurement information
-                        measurement    = 0                                           ,\
-                                         net_sta_cha_ID                              ,\
-                                         station_lat                                 ,\
-                                         station_lon                                 ,\
-                                         station_ele                                 ,\
-                                         event_time.strftime('%Y-%m-%dT%H:%M:%S')    ,\
-                                         event_lat                                   ,\
-                                         event_lon                                   ,\
-                                         event_dep                                   ,\
-                                         event_mag                                   ,\
-                                         event_dist_epic                             ,\
-                                         event_dist_km                               ,\
-                                         event_BAZth                                 ,\
-                                         phase_name                                  ,\
-                                         phase_INCth                                 ,\
-                                         phase_TT                                    ,\
-                                         phase_arrival.strftime('%Y-%m-%dT%H:%M:%S') ,\
-                                         filter_string                               ,\
-                                         preset                                      ,\
-                                         offset                                      ,\
-                                         BAZ_2D                                      ,\
-                                         orientation_2D                              ,\
-                                         BAZ_err_2D                                  ,\
-                                         BAZ_3D                                      ,\
-                                         orientation_3D                              ,\
-                                         BAZ_err_3D                                  ,\
-                                         INC_2D                                      ,\
-                                         INC_err_2D                                  ,\
-                                         INC_3D                                      ,\
-                                         INC_err_3D                                  ,\
-                                         SNR_HOR_2D                                  ,\
-                                         SNR_3D                                      ,\
-                                         SNR_RZp_2D                                  ,\
-                                         SNR_RZp_3D                                  ,\
-                                         POL_HOR_2D                                  ,\
-                                         POL_3D                                      ,\
-                                         POL_RZp_2D                                  ,\
-                                         POL_RZp_3D                
-
-                        # store measurements
-                        measurements.append( line_formatter % measurement )
-                        #print( line_formatter % measurement )
-
-                        # create outplot, if wished
-                        if save_individual_ppol_plots:
-                            title        = '%s_EQ%s_%s%s_Phase%s_Preset%s_Offset%s_Filter%s' % (net_sta_cha_ID, event_time.strftime('%Y-%m-%dT%H:%M:%S'), event_magtype, event_mag, phase_name, preset, offset, filter_string)
-                            outfile_plot = os.path.join( output_dir_plot, title+'.png' )
-                            core.ppol_plot(N_trace, E_trace, Z_trace, ppol_results=ppol_results, verticals=[phase_arrival], outfile_plot=outfile_plot, show=False)
-                            print(outfile_plot)
-
-
-
-    ### OUTPUT FILE
-    np.savetxt(outfile_text, measurements, fmt='%s', header=header, comments='')
-    print(outfile_text)
-
-
-
-    ### ADD STATISTICS TO RESULTS & PLOT STATION ORIENTATION
-    ppol_eval(config_file, outfile_text)
-
-
-
-    ### FINAL OUTPUT SHELL  
-    print()
-    print(u'Done in:   %s (h:m:s).' % util.sec2hms( time.time()-now ))
 
 
 #####  _ _ N A M E _ _ = = " _ _ M A I N _ _ "  #####
