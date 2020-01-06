@@ -832,6 +832,6 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
     plt.close()
 
 
-####  _ _ N A M E _ _ = = " _ _ M A I N _ _ "  ####
+#####  _ _ N A M E _ _ = = " _ _ M A I N _ _ "  #####
 if __name__ == "__main__":
     pass

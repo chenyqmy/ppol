@@ -628,6 +628,6 @@ def ppol_plot(comp_N, comp_E, comp_Z=None, ppol_results=None, title='', vertical
     plt.close()
 
 
-####  _ _ N A M E _ _ = = " _ _ M A I N _ _ "  ####
+#####  _ _ N A M E _ _ = = " _ _ M A I N _ _ "  #####
 if __name__ == "__main__":
     pass
