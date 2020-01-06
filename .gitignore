@@ -2,7 +2,6 @@
 ppol/__pycache__
 
 *.ai
-*.pdf
 *.pyc
 *.cpython*
 *~
