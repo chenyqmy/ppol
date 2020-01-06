@@ -2,6 +2,7 @@ import os
 import re
 from numpy.distutils.core import setup
 
+
 def find_version(*paths):
     fname = os.path.join(os.path.dirname(__file__), *paths)
     with open(fname) as fp:
@@ -12,13 +13,11 @@ def find_version(*paths):
     raise RuntimeError("Unable to find version string.")
 
 
-scripts = ['Scripts/' + i for i in os.listdir('Scripts/')]
-
-
 setup(
     name             = 'ppol',
     version          = find_version('ppol', '__init__.py'),
-    description      = 'Calculate P-wave polarizations on EQ data, using Python & ObsPy',
+    keywords         = ["P-wave polarization", "Obspy", "seismology", "geophysics"],
+    description      = 'Calculate P-wave polarizations on earthquake data, using Python & Obspy',
     author           = 'John-Robert Scholz',
     maintainer       = 'John-Robert Scholz',
     maintainer_email = 'john.robert.scholz@gmail.com',
@@ -31,6 +30,6 @@ setup(
                         'pyyaml'],
     python_requires  =  '>=3.6',
     packages         = ['ppol'],
-    scripts          = scripts,
+    scripts          = [os.path.join('Scripts',file) for file in os.listdir('Scripts/')],
     url              = 'https://gitlab.com/johnrobertscholz/ppol'
     )
