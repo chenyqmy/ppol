@@ -109,7 +109,7 @@ def ppol_main(config_file):
     ### OTHER VARIABLES
     files           = util.get_files(data_folder, pattern=file_pattern)
     net_sta_cha_ID  = '%s.%s.%s' % (network_ID, station_ID, channel_ID)
-    outfile_text    = os.path.join( output_dir, '%s_ppol_results_file_all.txt' % net_sta_cha_ID)
+    outfile_text    = os.path.join( output_dir, '%s_ppol_results_all.txt' % net_sta_cha_ID)
     if save_individual_ppol_plots:
         output_dir_plot = os.path.join(output_dir, 'individual_ppol_plots')
         if os.path.exists(output_dir_plot):

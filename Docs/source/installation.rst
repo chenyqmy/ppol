@@ -1,3 +1,5 @@
+.. _installation:
+
 Installation
 ============
 
@@ -13,9 +15,9 @@ distribution that allows to quickly configure a specific Python environment (e.g
     conda activate ppol
 
 
-3. Download the repository.:
+3. Go to your prefered folder and download the repository::
 
-    git clone https://gitlab.com/johnrobertscholz/ppol.git
+    git clone https://gitlab.com/johnrobertscholz/ppol.git  
     cd ppol
 
 
@@ -32,7 +34,7 @@ Remember to activate the ``ppol`` environment each time you want to use it.
 
 | 
 
-If you'd like to introduce your own changes to the code, you may want to replace step 4.
+If you'd like to introduce your own changes to the code, you may want to replace step 4 by:
 
 4. Install ``ppol``::
 
