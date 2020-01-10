@@ -21,3 +21,6 @@ Intall using pip::
 **or**::
 
 	pip install -e .
+
+
+for symbolic links to the module files, which avoids having to re-compile after editing the code. This is useful during code development.
