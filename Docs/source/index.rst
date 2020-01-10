@@ -1,7 +1,7 @@
-Ppol (P-wave polarization)
-==========================
+Ppol
+====
 
-Guide
+Start
 ^^^^^
 .. toctree::
    :maxdepth: 2
@@ -10,6 +10,14 @@ Guide
    installation
    citation
 
+
+Usage
+^^^^^
+.. toctree::
+   :maxdepth: 3
+
+   command_line
+   interpreter
 
 
 Contents
@@ -20,6 +28,7 @@ Contents
 
    license
    contact
+   help
 
 
 
