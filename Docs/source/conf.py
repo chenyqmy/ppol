@@ -53,3 +53,7 @@ html_theme = 'alabaster'
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ['_static']
+
+# Read the Docs will set master doc to index instead (or whatever it is you have 
+# specified in your settings). Try adding this to your conf.py:
+master_doc = 'index'

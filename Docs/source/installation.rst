@@ -2,27 +2,22 @@ Installation
 ============
 
 
-Create a new ``conda`` environment and install dependencies
+Create a new conda environment and install dependencies::
 
-```
-conda create -n ppol python=3.7 obspy pandas pyyaml -c conda-forge
-conda activate ppol
-```
+	conda create -n ppol python=3.7 obspy pandas pyyaml -c conda-forge
+	conda activate ppol
 
-Clone the repository
 
-```
-git clone https://gitlab.com/johnrobertscholz/ppol.git
-cd ppol
-```
+Clone the repository::
 
-Intall using ``pip``
+	git clone https://gitlab.com/johnrobertscholz/ppol.git
+	cd ppol
 
-```
-pip install .
-```
 
-**or**
+Intall using pip::
 
-```
-pip install -e .
+	pip install .
+
+**or**::
+
+	pip install -e .
