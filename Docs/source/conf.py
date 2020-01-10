@@ -21,11 +21,15 @@ project   = 'ppol'
 copyright = '2020, John-Robert Scholz'
 author    = 'John-Robert Scholz'
 
-# The full version, including alpha/beta/rc tags
-release = '0.0.2'
+# The short X.Y version.
+release = ''  # Is set by calling `setup.py docs`
 
 
 # -- General configuration ---------------------------------------------------
+
+# Read the Docs will set master doc to index instead (or whatever it is you have 
+# specified in your settings). Try adding this to your conf.py:
+master_doc = 'index'
 
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
@@ -49,11 +53,26 @@ exclude_patterns = []
 #
 html_theme = 'alabaster'
 
+# The name for this set of Sphinx documents.  If None, it defaults to
+# "<project> v<release> documentation".
+try:
+    from ppol import __version__ as version
+except ImportError:
+    pass
+else:
+    release = version
+
+
+# Theme options are theme-specific and customize the look and feel of a theme
+# further.  For a list of options available for each theme, see the
+# documentation.
+html_theme_options = {
+    'sidebar_width': '300px',
+    'page_width': '1200px'
+}
+
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ['_static']
 
-# Read the Docs will set master doc to index instead (or whatever it is you have 
-# specified in your settings). Try adding this to your conf.py:
-master_doc = 'index'

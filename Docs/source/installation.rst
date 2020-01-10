@@ -1,26 +1,45 @@
 Installation
 ============
 
-
-Create a new conda environment and install dependencies::
-
-	conda create -n ppol python=3.7 obspy pandas pyyaml -c conda-forge
-	conda activate ppol
+I recommend using ``conda`` to install python packages. 
+It comes shipped with Anaconda_ (or Miniconda_ for a smaller footprint), a Python 
+distribution that allows to quickly configure a specific Python environment (e.g. specific package versions etc..). 
 
 
-Clone the repository::
+1. Install Anaconda_ or Miniconda_.
+2. Create a new environment and activate it (choose an environment name you prefer, here ``ppol`` is chosen)::
 
-	git clone https://gitlab.com/johnrobertscholz/ppol.git
-	cd ppol
+    conda create -n ppol python=3.7 obspy pandas pyyaml -c conda-forge
+    conda activate ppol
 
 
-Intall using pip::
+3. Download the repository.:
 
-	pip install .
+    git clone https://gitlab.com/johnrobertscholz/ppol.git
+    cd ppol
 
-**or**::
+
+4. Install ``ppol``::
+
+    pip install ppol
+
+Good news, everything is installed and ready to use!
+Remember to activate the ``ppol`` environment each time you want to use it.
+
+| 
+
+----
+
+| 
+
+If you'd like to introduce your own changes to the code, you may want to replace step 4.
+
+4. Install ``ppol``::
 
 	pip install -e .
 
+thus creating symbolic links to the module files, avoiding having to re-compile after each code alteration.
 
-for symbolic links to the module files, which avoids having to re-compile after editing the code. This is useful during code development.
+.. _Anaconda: https://www.anaconda.com/
+.. _Miniconda: https://docs.conda.io/en/latest/miniconda.html
+.. _bugs: https://conda-forge.org/docs/user/tipsandtricks.html
