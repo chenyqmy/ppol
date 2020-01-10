@@ -1,20 +1,36 @@
-.. ppol documentation master file, created by
-   sphinx-quickstart on Fri Jan 10 12:10:14 2020.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
+Ppol (P-wave polarization)
+==========================
 
-Ppol
-====
+Guide
+^^^^^
+.. toctree::
+   :maxdepth: 2
+   :numbered:
+
+   installation
+   citation
+
+
+
+Contents
+^^^^^^^^
 
 .. toctree::
    :maxdepth: 2
-   :caption: Contents:
+
+   license
+   contact
 
 
 
-Indices and tables
-==================
-
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
+.. Indices and tables
+.. ^^^^^^^^^^^^^^^^^^
+.. 
+.. .. toctree::
+..    :hidden:
+.. 
+..    genindex
+.. 
+.. * :ref:`genindex`
+.. * :ref:`modindex`
+.. * :ref:`search`

@@ -1,4 +1,7 @@
-MIT License
+License
+=======
+
+The MIT License (MIT)
 
 Copyright (c) 2019 John-Robert Scholz
 
