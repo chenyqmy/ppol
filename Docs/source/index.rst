@@ -6,7 +6,8 @@ Ppol
 Its purpose is to determine the (mis-)orientations of the horizontal components of ocean-bottom seismometers (OBS).
 It is equally applicable to terrestrial seismometers. 
 To retrieve the sensor orientations, ``ppol`` uses earthquake information and compares theoretical backazimuth angles with those calculated from the
-earthquake P-wave arrivals contained in the waveform data (using 2-D and/or 3-D principle component analysis).
+earthquake P-wave arrivals contained your the waveform data (using 2-D and/or 3-D principle component analysis).
+The package is also capable of fitting the resulting station orientation to seismic anisotropies and dipping discontinuities beneath the station.
 
 | 
 | Find the actual Python code at:
@@ -37,6 +38,7 @@ Guide
     installation
     tutorial
     example
+    boni
 
 
 Others

@@ -34,7 +34,7 @@ Setup config.yml
 This file – that you downloaded along with the ``ppol`` package – allows you to specify all needed options. 
 For each station, you want to have a seperate *config_file*, as certain parameters (like filters, etc..) may 
 differ for different stations (for scientific reasons).
-Go ahead, open it and enter your settings – they should be straightforward.
+Go ahead, open the *config_file* and enter your settings – they should be straightforward.
 
 
 
@@ -121,10 +121,14 @@ Once you have decided that's it, congratulations, you have found your final stat
     This is because the file endings (*\*_all.txt* & *\*_retained.txt*) are harcoded in the ``ppol`` package and are needed to create
     the correct outputs.
 
+**NOTE VI:**
+    You can access ppol's help function from terminal by:
+    ``ppol --help``, or equally by ``ppol -h``.
+
 Via Python interpreter
 ~~~~~~~~~~~~~~~~~~~~~~
 
-Open your Python interpreter (correct environment) and do::
+Open your Python interpreter (correct environment, see :ref:`installation`) and do::
 
 
     from ppol.run import ppol_main
