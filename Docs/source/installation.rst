@@ -23,7 +23,7 @@ distribution that allows to quickly configure a specific Python environment (e.g
 
 4. Install ``ppol``::
 
-    pip install ppol
+    pip install .
 
 Good news, everything is installed and ready to use!
 Remember to activate the ``ppol`` environment each time you want to use it.
