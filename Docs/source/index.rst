@@ -20,8 +20,8 @@ Usage
    interpreter
 
 
-Contents
-^^^^^^^^
+More
+^^^^
 
 .. toctree::
    :maxdepth: 2
