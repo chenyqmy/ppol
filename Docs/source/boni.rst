@@ -7,7 +7,8 @@ can further do for you. Extra gadgets. Boni!
 
 .. _headercheckrandom:
 
+
 headercheck_random()
 ^^^^^^^^^^^^^^^^^^^^
 
-\...
+.. automodule:: ppol.util.headercheck_random
