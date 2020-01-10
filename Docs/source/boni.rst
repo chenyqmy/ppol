@@ -1,7 +1,7 @@
 Boni
 ====
 
-Here I discuss what ``ppol`` – besides what has already been described –
+Here I discuss what the ``ppol`` package – besides what already has been described –
 can further do for you. Extra gadgets. Boni!
 
 

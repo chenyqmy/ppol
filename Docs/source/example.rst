@@ -6,4 +6,6 @@ Example
 
 
 
-For a station orientation example, see for example 
+For a final station orientation plot, see for example :
+
+\...
