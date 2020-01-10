@@ -27,6 +27,7 @@
 
 #####  python modules import  #####
 import os
+import re
 import sys
 import time
 import glob
@@ -125,15 +126,37 @@ def read_config(config_file):
     """
     Read yaml config file via `full_load`. See details in:
     https://github.com/yaml/pyyaml/wiki/PyYAML-yaml.load(input)-Deprecation
+
+    Included is also a hack to read numbers like `1e-7` as floats and not
+    as strings. Shouldn't be like this, but is: See details in:
+    https://stackoverflow.com/questions/30458977/yaml-loads-5e-6-as-string-and-not-a-number
     """
 
     print()
     print(u'Reading config file:')
     print(config_file)
 
+
+
+
+
     try:
         with open(config_file, 'r') as yamlfile:
-            params = yaml.full_load(yamlfile)
+
+            loader = yaml.FullLoader
+            loader.add_implicit_resolver(
+                u'tag:yaml.org,2002:float',
+                re.compile(u'''^(?:
+                 [-+]?(?:[0-9][0-9_]*)\\.[0-9_]*(?:[eE][-+]?[0-9]+)?
+                |[-+]?(?:[0-9][0-9_]*)(?:[eE][-+]?[0-9]+)
+                |\\.[0-9_]+(?:[eE][-+][0-9]+)?
+                |[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*
+                |[-+]?\\.(?:inf|Inf|INF)
+                |\\.(?:nan|NaN|NAN))$''', re.X),
+                list(u'-+0123456789.'))
+
+            params = yaml.load(yamlfile, Loader=loader)
+
     except FileNotFoundError:
         print(u'ERROR: read_config: Config file not found.')
         sys.exit()

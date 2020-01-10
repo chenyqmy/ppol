@@ -347,8 +347,8 @@ def ppol_calc(comp_1, comp_2, comp_Z=None, fix_angles='EQ', Xoffset_in_samples_f
                 else:
                     PHI_3D = (PHI_3D%180)+180
 
-            INCa_2D = (abs(IN_2D)*sign_Z)%180       # incidence angle 0..180°
-            INCa_3D = (abs(IN_3D)*sign_Z)%180       # incidence angle 0..180°
+            INC_2D = (abs(INC_2D)*sign_Z)%180       # incidence angle 0..180°
+            INC_3D = (abs(INC_3D)*sign_Z)%180       # incidence angle 0..180°
         
 
         else:

@@ -322,11 +322,11 @@ def ppol_main(config_file):
 
     ### ADD STATISTICS TO RESULTS & PLOT STATION ORIENTATION
     ppol_eval(config_file, outfile_text)
-    print(outfile_text)
 
 
 
     ### FINAL OUTPUT SHELL  
+    print(outfile_text)
     print()
     print(u'Done in:   %s (h:m:s).' % util.sec2hms( time.time()-now ))
 def ppol_eval(config_file, ppol_results_file_all):
