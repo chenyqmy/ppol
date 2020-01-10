@@ -45,6 +45,7 @@ Others
     help
     license
     changelog
+    contributing
 
 
 Indices and tables
