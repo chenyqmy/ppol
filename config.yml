@@ -14,7 +14,7 @@ general:
       N_comp: 'BH1'                                           # Obligatory: specify component code for component oriented 90° counter clock-wise to `E_comp'. Wildcards allowed.
       E_comp: 'BH2'                                           # Obligatory: specify component code for component oriented 90° clock-wise to `N_comp'. Wildcards allowed.
     catalog_file: 'Example/data/catalog.ml'                   # catalog file that Obspy understands
-    output_dir: 'Example/results_ppol'                        # folder must exist (content is not deleted, but files of same naming will be overwritten)
+    output_dir: 'Example/results'                             # folder must exist (content is not deleted, but files of same naming will be overwritten)
     save_individual_ppol_plots: False                         # `True` increases computation costs significantly (>times ~100), however, if even, this must only be run once
 
 
