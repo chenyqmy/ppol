@@ -559,7 +559,7 @@ def ppol_eval(config_file, ppol_results_file_all):
 
         for k, line in enumerate(lines):
 
-            if line[:5].lstrip().isdigit():
+            if line[:5].lstrip().isdigit() or line[:5].lstrip().isalpha():
 
                 used = '0'
                 if k-1 in indices_used_mean2D:
@@ -604,7 +604,7 @@ def ppol_eval(config_file, ppol_results_file_all):
 
 
 
-    ### PLOT STATION ORIENTATION (indifual measurements, orientations, ppol-fits)
+    ### PLOT STATION ORIENTATION (individual measurements+errors, averaged orientations+errors, ppol-fits+errors)
     results = [[x_mean2D,   y_mean2D,   y_sigma_mean2D,   mean2D,   ang_deviation2D, fits_mean2D,   fits_err_mean2D,   '%s Mean 2D '  % station, len(results_mean2D),   N_comp],
                [x_median2D, y_median2D, y_sigma_median2D, median2D, smad2D,          fits_median2D, fits_err_median2D, '%s Median 2D' % station, len(results_median2D), N_comp],
                [x_mean3D,   y_mean3D,   y_sigma_mean3D,   mean3D,   ang_deviation3D, fits_mean3D,   fits_err_mean3D,   '%s Mean 3D'   % station, len(results_mean3D),   N_comp],
