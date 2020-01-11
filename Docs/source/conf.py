@@ -79,13 +79,13 @@ html_theme = 'alabaster'  # pyramid, haiku, alabaster, scrolls, classic, nature
 # further.  For a list of options available for each theme, see the
 # documentation.
 html_theme_options = {
-    'logo'          : 'coordinate_system.png',
-    'logo_name'     : False,
+    'logo'                  : 'coordinate_system.png',
+    'logo_name'             : False,
 
-    'show_relbars'  : True,
-    'fixed_sidebar' : True,
-    'sidebar_width' : '300px',
-    'page_width'    : '1200px',
+    'show_relbars'          : True,
+    'fixed_sidebar'         : True,
+    'sidebar_width'         : '300px',
+    'page_width'            : '1200px',
     'sidebar_includehidden' : True
 }
 

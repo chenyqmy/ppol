@@ -52,10 +52,10 @@ import sys
 #from obspy.core.stream import Stream, Trace
 #from obspy.taup import TauPyModel
 #from obspy.geodetics.base import gps2dist_azimuth, kilometer2degrees
-#
-#
-######  ppol package imports  #####
-#from ppol import util, core
+
+
+#####  ppol package imports  #####
+from ppol import util, core
 
 
 # P-wave polarization (wrappers to make all measurements & get statistics)
