@@ -63,7 +63,6 @@ def ppol_main(config_file):
 
     """
     PERFORM ALL NEEDED PPOL TASKS
-    -----------------------------
 
 
     Also calls, at the end, `ppol_eval()` to determine
@@ -334,7 +333,6 @@ def ppol_eval(config_file, ppol_results_file_all):
     """
     EVALUATE ALL INDIVIDUAL PPOL MEASUREMENTS
     (STATISTICS PER STATION)
-    -----------------------------------------
 
 
     APPLY CONDITIONS AND ADD STATISTICS AT BOTTOM OF INPUT FILE. PRINT STATION ORIENTATION PLOT.

@@ -56,7 +56,6 @@ def ppol_fit(func, BAZs, Orients, sigma=None, absolute_sigma=True, p0=None):
 
     """
     PERFORM PPOL FIT VIA A FIT FUNCTION
-    -----------------------------------
 
 
 
@@ -107,7 +106,6 @@ def ppol_calc(comp_1, comp_2, comp_Z=None, fix_angles='EQ', Xoffset_in_samples_f
 
     """
     DO INDIVIDUAL PPOL MEASUREMENTS
-    -------------------------------
 
     Take data arrays and perform 2-D and 3-D principle component
     analysis (2-D and 3-D PCA). Components must be of equal length
@@ -126,7 +124,6 @@ def ppol_calc(comp_1, comp_2, comp_Z=None, fix_angles='EQ', Xoffset_in_samples_f
 
 
     180° ambiguity:
-    ---------------
     
       P-waves  -->  2-D data  -->  BAZ unknown  -->  180° ambiguity    (but if one knows expected first motion)
                -->  3-D data  -->  BAZ unknown  -->  no 180° ambiguity (because P-wave must arrive from below, i.e. INC must >0°, or because of known, expected first motion)
@@ -370,7 +367,6 @@ def ppol_plot(comp_N, comp_E, comp_Z=None, ppol_results=None, title='', vertical
 
     """
     PLOT INDIVIDUAL PPOL MEASUREMENT
-    --------------------------------
 
 
     Either provide num,py lists or Obspy traces.
