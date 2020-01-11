@@ -38,18 +38,18 @@ import numpy as np
 
 
 #####  matplotlib modules import  #####
-#import matplotlib as mpl
-#import matplotlib.pyplot as plt
-#import matplotlib.dates as mdates
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
 from matplotlib.patches import FancyArrowPatch
-#from mpl_toolkits.mplot3d import proj3d
+from mpl_toolkits.mplot3d import proj3d
 
 
 #####  obspy modules import  #####
-#from obspy import read, read_events, UTCDateTime
-#from obspy.core.stream import Stream, Trace
-#from obspy.signal import rotate
-#from obspy.core.event import Catalog
+from obspy import read, read_events, UTCDateTime
+from obspy.core.stream import Stream, Trace
+from obspy.signal import rotate
+from obspy.core.event import Catalog
 
 
 # Convenient helpers
