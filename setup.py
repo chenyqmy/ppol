@@ -25,8 +25,8 @@ setup(
                        'License :: OSI Approved :: MIT License',
                        'Programming Language :: Python :: 3.6',
                        'Programming Language :: Python :: 3.7'],
-    install_requires = [],
-    python_requires  =  '>=3.6',
+    #install_requires = [],
+    #python_requires  =  '>=3.6',
     packages         = ['ppol'],
     scripts          = [os.path.join('Scripts',file) for file in os.listdir('Scripts/')],
     url              = 'https://gitlab.com/johnrobertscholz/ppol'

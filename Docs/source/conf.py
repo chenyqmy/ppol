@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.abspath('./../..')) # needed to show docstrings via `
 
 import mock
 
-MOCK_MODULES = ['numpy', 'scipy', 'matplotlib', 'obspy']
+MOCK_MODULES = ['numpy', 'scipy', 'matplotlib', 'mpl_toolkits', 'obspy', 'pandas']
 for mod_name in MOCK_MODULES:
     sys.modules[mod_name] = mock.Mock()
 
