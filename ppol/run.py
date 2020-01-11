@@ -36,26 +36,26 @@ IT HANDLES THE PASSED ARGUMENTS AND EXECUTES THE PPOL FUNCTIONS
 #####  python modules import  #####
 import os
 import sys
-import time
-import shutil
-import warnings
-warnings.filterwarnings("ignore", category=UserWarning)
-warnings.filterwarnings("ignore", category=FutureWarning)
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-import datetime
-import numpy as np
-import pandas as pd
-
-
-#####  obspy modules import  #####
-from obspy import read, read_events, UTCDateTime
-from obspy.core.stream import Stream, Trace
-from obspy.taup import TauPyModel
-from obspy.geodetics.base import gps2dist_azimuth, kilometer2degrees
-
-
-#####  ppol package imports  #####
-from ppol import util, core
+#import time
+#import shutil
+#import warnings
+#warnings.filterwarnings("ignore", category=UserWarning)
+#warnings.filterwarnings("ignore", category=FutureWarning)
+#warnings.filterwarnings("ignore", category=RuntimeWarning)
+#import datetime
+#import numpy as np
+#import pandas as pd
+#
+#
+######  obspy modules import  #####
+#from obspy import read, read_events, UTCDateTime
+#from obspy.core.stream import Stream, Trace
+#from obspy.taup import TauPyModel
+#from obspy.geodetics.base import gps2dist_azimuth, kilometer2degrees
+#
+#
+######  ppol package imports  #####
+#from ppol import util, core
 
 
 # P-wave polarization (wrappers to make all measurements & get statistics)
