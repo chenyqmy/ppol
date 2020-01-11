@@ -1,14 +1,34 @@
+.. _boni:
+
 Boni
 ====
 
-Here I discuss what the ``ppol`` package – besides what already has been described –
-can further do for you. Extra gadgets. Boni!
+Here is listed what the ``ppol`` package – besides what has been discussed in the :ref:`tutorial` –
+can further do for you. Extra gadgets. Boni! Simpy open your Python interpreter
+(correct environment), import the desired module and voilà!
 
 
-.. _headercheckrandom:
+----
+
+In the following you will find functions for the module ``ppol.core``.
+As the name suggests, these are the core functions needed for the
+``ppol`` package. Nevertheless, you can import them and make use 
+for 'outside' jobs – if you like!
 
 
-headercheck_random()
-^^^^^^^^^^^^^^^^^^^^
+.. automodule:: ppol.core
+    :members: 
+    :undoc-members:
+    :show-inheritance:
 
-.. automodule:: ppol.util.headercheck_random
+----
+
+In the following you will find functions for the module ``ppol.util``.
+As the name suggests, these are the util functions (partly) needed for the
+``ppol`` package. Nevertheless, you can import them and use them 
+for 'outside' jobs – if you like!
+
+.. automodule:: ppol.util
+    :members:
+    :undoc-members:
+    :show-inheritance:

@@ -115,13 +115,14 @@ def ppol_calc(comp_1, comp_2, comp_Z=None, fix_angles='EQ', Xoffset_in_samples_f
 
     Useful for seismology, for example.
 
-        ^  
-        | comp_1
-        |
-        |
-        |
-        ‎⊙ -----> comp_2
-      comp_z
+           ^  
+           | comp_1
+           |
+           |
+           |
+           x------- > comp_2
+         comp_Z 
+        (pointing to you)
 
 
     180° ambiguity:

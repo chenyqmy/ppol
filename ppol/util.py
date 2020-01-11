@@ -212,21 +212,27 @@ def headercheck_random(mother_dir=None, pattern='*', sample_size=30, level='norm
 
     """
     In case you have many seismological files and would like to
-    quickly peek into the headers, this script will help you.
+    quickly peek into the headers only, this script will help you.
+    It uses ObsPy's `read(headonly=true)` function to do so.
 
-    Either you pass a `mother_dir` (and respectifve a `pattern`) or those parameters
-    are taken from the config file (`data_folder` matching `file_pattern).
 
-    Then, take `sample_size` files (randomly chosen), read via Obspy (headonly=True) 
-    and print the most important header information into terminal.
+    Parameters:
+        mother_dir  (str): Mother directory of of where your files are located.
+                           If no mother_dir, then read config. ...
+        pattern     (str): File name pattern. This will be used in conunction with `mother_dir` to find all files.
+        sample_size (int): Number of files (not traces) you would like to check.
+        level       (str): Either `normal` or `dict`...
 
-    Set `level` to "dict" if you want to the see the information related to the
-    file's determined file format (MSEED OR SAC ..).
 
-    NOTE: the traces within the stream are displayed in their order, i.e., 
-          no sorting is done.
+    Returns:
+        None
 
-    NOTE: if 'sample_size' is > the number of files found, then
+
+    Notes: 
+        - Traces found in a file are displayed in their order, 
+          i.e., no sorting is done.
+
+        - If `sample_size` is > the number of files found, then
           information of all files will be printed (in random order).
     """
 

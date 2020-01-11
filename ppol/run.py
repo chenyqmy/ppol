@@ -26,9 +26,9 @@
 
 
 """
-THIS FILE IS EXECUTED WHEN TYPING `PPOL` INTO THE TERMINAL. 
+THIS FILE IS EXECUTED WHEN TYPING `PPOL` IS EXECUTED FROM THE TERMINAL. 
 IT HANDLES THE PASSED ARGUMENTS AND EXECUTES THE PPOL FUNCTIONS
-`ppol_main` and `ppol_eval` (caontained in run.py).
+`ppol_main` and `ppol_eval` (defined in this file).
 """
 
 
@@ -143,7 +143,7 @@ def ppol_main(config_file):
     for file in files:
         try:
             files_container.append( read(file, headonly=True) )
-        except:
+        except: #non-seismoligcal files that ObsPy's read cannot understand
             pass
 
 

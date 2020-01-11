@@ -25,6 +25,17 @@ author    = 'John-Robert Scholz'
 # The short X.Y version.
 release = version = ''  # Is set by calling `setup.py docs`
 
+# The name for this set of Sphinx documents.  If None, it defaults to
+# "<project> v<release> documentation".
+try:
+    from ppol import __version__ as version
+except ImportError:
+    pass
+else:
+    release = version
+
+
+
 
 # -- General configuration ---------------------------------------------------
 
@@ -46,33 +57,31 @@ templates_path = ['_templates']
 exclude_patterns = []
 
 
+
+
 # -- Options for HTML output -------------------------------------------------
 
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
 #
-html_theme = 'alabaster'
-
-# The name for this set of Sphinx documents.  If None, it defaults to
-# "<project> v<release> documentation".
-try:
-    from ppol import __version__ as version
-except ImportError:
-    pass
-else:
-    release = version
+html_theme = 'alabaster'  # pyramid, haiku, alabaster, scrolls, classic, nature
 
 
 # Theme options are theme-specific and customize the look and feel of a theme
 # further.  For a list of options available for each theme, see the
 # documentation.
 html_theme_options = {
-    'sidebar_width': '300px',
-    'page_width': '1200px'
+    'logo'          : 'coordinate_system.png',
+    'logo_name'     : False,
+
+    'show_relbars'  : True,
+    'fixed_sidebar' : True,
+    'sidebar_width' : '300px',
+    'page_width'    : '1200px',
+    'sidebar_includehidden' : True
 }
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ['_static']
-
