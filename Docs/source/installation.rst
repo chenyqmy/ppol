@@ -3,7 +3,7 @@
 Installation
 ============
 
-I recommend using ``conda`` to install python packages. 
+I recommend using ``conda`` to install Python packages. 
 It comes shipped with Anaconda_ (or Miniconda_ for a smaller footprint), a Python 
 distribution that allows to quickly configure a specific Python environment (e.g. specific package versions etc..). 
 

@@ -25,19 +25,19 @@ Your waveform data should all comply with the following conditions:
 * all files in question must be 'clean' (i.e., each file must have correct header information)
 * all files in question may be corrected to **displacement** (recommended but not necessary)
 
-What do I mean with '*all files in question ..*'? I mean, not all files in the mother directory have to be seismological files
+What do I mean with '*all files in question ..*'? I mean, not all files in the top directory have to be seismological files
 (and thus follow the above conditions).
-Rather, only those seismological files within the mother directory you plan to use (in question) have to follow the arbitrary but unambiguous & consistent 
-naming pattern that will have to be specified in the `config.yml` file – all other files are ignored
+Rather, only those seismological files within the top directory you plan to use (in question) have to follow the aabove conditions – all other files are ignored
 (even non-seismological files that may by chance follow the specified pattern).
 
 By the way, it does not matter if the respective data of the seismometer components are within separate files each, or if all (2, 3, 4 or whatever) components
-are within one combined file. That is because each file is attempted to be read via ObsPy's *read(headonly=True)* function and these header information
-are used to assemble the right data for the measurements (that's precisely why your data's header information need to be 'clean').
+are within one combined file for a specific period. That is because each file in question is attempted to be read via ObsPy's *read(headonly=True)* 
+function and these header information are used to assemble the right data for the measurements 
+(that's precisely why your data's header information need to be 'clean').
 
 **NOTE:**
-    If you are unsure about your data's haeader information and would like to peek into them,
-    check out :py:func:`ppol.util.headercheck_random`.
+    If you are unsure about your data's haeader information and would like to peek into them for a quick check,
+    have a look at :py:func:`ppol.util.headercheck_random`.
 
 
 
