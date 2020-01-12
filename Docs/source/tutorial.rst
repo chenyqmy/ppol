@@ -21,9 +21,9 @@ Your waveform data should all comply with the following conditions:
 
 * all files in question must be located within **one directory** (how sub-directories are organised is not important)
 * all files in question must be follow an arbitrary but unambiguous & consistent file naming pattern
-* all files in question (see naming pattern) must be readable as seismological files (e.g. MSEED, SAC, ...)
-* all files in question (see naming pattern) should be 'clean' (i.e., each file must jhave correct header information)
-* all files in question (see naming pattern) may be corrected to **displacement** (recommended but not necessary)
+* all files in question must be readable as seismological files (e.g. MSEED, SAC, ...)
+* all files in question must be 'clean' (i.e., each file must have correct header information)
+* all files in question may be corrected to **displacement** (recommended but not necessary)
 
 What do I mean with '*all files in question ..*'? I mean, not all files in the mother directory have to be seismological files
 (and thus follow the above conditions).
@@ -65,7 +65,7 @@ In general, there are two ways to run ``ppol``. Either via:
 * terminal command, or
 * Python interpreter
 
-For both options, you must beforehand activate the environment you specfied during :ref:`installation`.
+For both options, you must beforehand activate the environment you specified during :ref:`installation`.
 
 
 .. _terminal:
@@ -73,7 +73,7 @@ For both options, you must beforehand activate the environment you specfied duri
 Via terminal command
 ~~~~~~~~~~~~~~~~~~~~
 
-This is likely your prefered way of using the ``ppol``. Simply run::
+This is likely your preferred way of using the ``ppol``. Simply run::
 
     ppol main absolute_path/to/config_file.yml
 
@@ -119,7 +119,7 @@ Once you have decided that's it, congratulations, you have found your final stat
 **NOTE I:**
     Each time you run ``ppol main ..``, all measurements are performed according to your
     specified options in the `config.yml`, and then ``ppol eval ..`` is internally once 
-    called to produce the statisitics.
+    called to produce the statistics.
 
 **NOTE II:**
     Each time you run ``ppol eval ..`` on a specific *\*results_all.txt*, the resultant
@@ -153,7 +153,7 @@ Once you have decided that's it, congratulations, you have found your final stat
 
 **NOTE VIII:**
     Please do not rename the file endings of the output txt files (*\*.txt*), i.e., only rename the *station* parts of these files if you must. 
-    This is because the file endings (*\*_all.txt* & *\*_retained.txt*) are harcoded in the ``ppol`` package and are needed to create
+    This is because the file endings (*\*_all.txt* & *\*_retained.txt*) are hardcoded in the ``ppol`` package and are needed to create
     the correct outputs.
 
 

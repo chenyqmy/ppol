@@ -29,6 +29,7 @@
 import os
 import time
 import scipy
+import inspect
 import warnings
 warnings.filterwarnings("ignore", category=UserWarning)
 warnings.filterwarnings("ignore", category=FutureWarning)
@@ -52,33 +53,49 @@ from ppol import util
 
 
 # P-wave polarization (most important functions)
-def ppol_fit(func, BAZs, Orients, sigma=None, absolute_sigma=True, p0=None):
+def ppol_fit(fit_func, BAZs, orientations, sigma=None, absolute_sigma=True, p0=None):
 
     """
-    PERFORM PPOL FIT VIA A FIT FUNCTION
+    Perfom Ppol fit via a specified fit function.
+
+    Detailed discription ...
+
+
+    Parameters:
+    -----------
+    func : function
+        should return y-values in radiants.
+    BAZs : list)
+        jkfdslagwfsil
+    orientations : list)
+        dsftlögjedsflh
+    sigma : bool
+        sklgjsag
+    absolute_sigma : bool
+        djskaygj
+    p0 : list
+        dffe
 
 
 
-    `func` is a function itself returning y-values in radiants.
-
-    `BAZs` and `Orients` must be passed in degrees, not radiants.
-
-    Check:
-    https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.curve_fit.html
-
-    Returns two lists: parameter fits and respective standard deviations
+    .. _scipy.optimize.curve_fit: https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.curve_fit.html
     """
 
-    BAZs_rad               = BAZs * np.pi/180
-    Orients_rad            = Orients * np.pi/180
+    BAZs_rad           = BAZs * np.pi/180
+    Orients_rad        = orientations * np.pi/180
+    num_fit_parameters = len(inspect.signature(fit_func).parameters)-1   #-1, because x-values do not count (want only number fit parameters)
+
+
+    # convert absolute sigmas into radiants
     if np.array(sigma).any():
         sigma_rad = sigma * np.pi/180
     else:
         sigma_rad = np.array([])
     
 
+    # perform fit
     try:
-        popt, pcov         = scipy.optimize.curve_fit(func, BAZs_rad, Orients_rad, sigma=sigma_rad, absolute_sigma=absolute_sigma, p0=p0)
+        popt, pcov         = scipy.optimize.curve_fit(fit_func, BAZs_rad, Orients_rad, sigma=sigma_rad, absolute_sigma=absolute_sigma, p0=p0)
         perr               = np.sqrt(np.diag( pcov ))
 
         if not np.isnan(popt).all() and np.isnan(perr).all():
@@ -87,20 +104,21 @@ def ppol_fit(func, BAZs, Orients, sigma=None, absolute_sigma=True, p0=None):
         return popt * 180/np.pi, perr * 180/np.pi
 
     
-    except TypeError:       # e.g. number measurements m < number parameters (n=5)
-        print(u'WARNING: Ppol fit: %s measurements < %s fit parameters. Set to nan.' % (len(BAZs), 5))
+    except TypeError:       # e.g. number measurements m < num_fit_parameters
+        print(u'WARNING: Ppol fit: %s measurements < %s fit parameters.' % (len(BAZs), num_fit_parameters))
+        print(u'                   Fit values and errors set to nan. Adjust your conditions for better fits.')
         
-        popt = np.ones( 5 ) * np.nan
-        perr = np.ones( 5 ) * np.nan
+        popt = np.ones( num_fit_parameters ) * np.nan
+        perr = np.ones( num_fit_parameters ) * np.nan
         return popt, perr
 
 
     except ValueError:      # ppol fit too bad
-        print(u'WARNING: Ppol fit: all errors are nan, indicating individual measurements do NOT cover enough back-')
-        print(u'                   azimuthal range. Fit vlaues set to nan. Adjust your conditions for better fits.')        
+        print(u'WARNING: Ppol fit: all errors are nan, indicating individual measurements do NOT cover enough backazimuthal range.')
+        print(u'                   Fit values and errors set to nan. Adjust your conditions for better fits.')        
         
-        popt = np.ones( 5 ) * np.nan
-        perr = np.ones( 5 ) * np.nan
+        popt = np.ones( num_fit_parameters ) * np.nan
+        perr = np.ones( num_fit_parameters ) * np.nan
         return popt, perr
 def ppol_calc(comp_1, comp_2, comp_Z=None, fix_angles='EQ', Xoffset_in_samples_for_amplitude=None):
 
@@ -113,14 +131,14 @@ def ppol_calc(comp_1, comp_2, comp_Z=None, fix_angles='EQ', Xoffset_in_samples_f
 
     Useful for seismology, for example.
 
-           ^  
-           | comp_1
-           |
-           |
-           |
-           x------- > comp_2
-         comp_Z 
-        (pointing to you)
+    |    ^  
+    |    | comp_1
+    |    |
+    |    |
+    |    |
+    |    x------- > comp_2
+    |  comp_Z 
+    | (pointing to you)
 
 
     180° ambiguity:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 # Copyright 2019 John-Robert Scholz
-#
+#j
 # This file is part of Ppol.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy

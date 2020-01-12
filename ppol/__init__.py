@@ -30,9 +30,9 @@
 **Ppol** – short for **P**-wave **pol**\ arization – is a Python package based on ObsPy_.
 Its purpose is to determine the (mis-)orientations of the horizontal components of ocean-bottom seismometers (OBS).
 It is equally applicable to terrestrial seismometers. 
-To retrieve the sensor orientations, ``ppol`` uses earthquake information and compares theoretical backazimuth angles with those calculated from the
-earthquake P-wave arrivals contained in your waveform data (using 2-D and/or 3-D principle component analysis).
-The package is also capable of fitting the resulting station orientation to seismic anisotropies and dipping discontinuities beneath the station.
+To retrieve the sensor orientations, ``ppol`` uses earthquake information and compares theoretical backazimuth angles with those calculated from earthquake 
+P-wave arrivals contained in your waveform data (using 2-D and/or 3-D principle component analysis).
+The package is further capable of ti improve on the obtained station orientation by fitting for seismic anisotropies and dipping discontinuities beneath the station.
 
 | 
 | Find the actual Python code at:
