@@ -20,7 +20,7 @@ Data preparation
 Your waveform data should all comply with the following conditions:
 
 * all files in question must be located within one **top directory** (how sub-directories are organised is not important)
-* all files in question must be follow a consistent file naming pattern (not necessarily specific to a station, but overall consistent)
+* all files in question must follow a consistent file naming (not specific to a station, but overall consistent)
 * all files in question must be readable as seismological files (e.g. MSEED, SAC, ...)
 * all files in question must be 'clean' (i.e., each file must contain its correct header information)
 * all files in question may be corrected to **displacement** (recommended but not necessary)
