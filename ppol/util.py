@@ -468,7 +468,7 @@ def fit_function1(x, a, b, c, d, e):
 # Illustrational
 class _Arrow3D(FancyArrowPatch):
     """
-    Needed for nice arrow heads in `ppol_plot`.
+    Needed for nice arrow heads in ppol plot.
     Hack found online.
     """
     def __init__(self, xs, ys, zs, *args, **kwargs):
@@ -714,8 +714,8 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
 
     ax.ticklabel_format(axis='y', style='sci', scilimits=(-3, 3))
     ax.set_title(title, fontsize=13)
-    ax.set_xlabel(xlabel, fontsize=12)
-    ax.set_ylabel(ylabel, fontsize=12)
+    ax.set_xlabel(xlabel, fontsize=11)
+    ax.set_ylabel(ylabel, fontsize=11)
     ax.grid(ls='-.', lw=0.5)
     if y_invert:
         ax.invert_yaxis()

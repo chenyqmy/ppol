@@ -1,6 +1,6 @@
 general:
     waveform_data:                                            # MUST CONTAIN 2 or 3 ORTHOGONAL COMPONENT DATA IN DESIRED UNIT (e.g. DISPLACEMENT)
-      data_folder: 'Example/data/*/processed'                 # retrieves als files containing `file_pattern`, also in sub-folders
+      data_top_dir: 'Example/data/*/processed'                 # retrieves als files containing `file_pattern`, also in sub-folders
       file_pattern: '*'                                       # all files matching files will be attempted to be read as seismological files. Wildcards allowed.
     station:
       network_ID: 'YV'                                        # will be used to verify against header information, so your data must be 'clean'. Don't use wildcards.
@@ -10,12 +10,12 @@ general:
       longitude:   51.7488                                     
       elevation:   -4829.0                                    # in meter (positive for upwards)
     components:
-      Z_comp: 'BHZ'                                           # set to `False` if you wish to not include the vertical component at all or you dont have/trust it. Wildcards allowed.
       N_comp: 'BH1'                                           # Obligatory: specify component code for component oriented 90° counter clock-wise to `E_comp'. Wildcards allowed.
-      E_comp: 'BH2'                                           # Obligatory: specify component code for component oriented 90° clock-wise to `N_comp'. Wildcards allowed.
+      E_comp: 'B?2'                                           # Obligatory: specify component code for component oriented 90° clock-wise to `N_comp'. Wildcards allowed.
+      Z_comp: '?HZ'                                           # set to `False` if you wish to not include the vertical component at all or you dont have/trust it. Wildcards allowed.
     catalog_file: 'Example/data/catalog.ml'                   # catalog file that Obspy understands
     output_dir: 'Example/results'                             # folder must exist (content is not deleted, but files of same naming will be overwritten)
-    save_individual_ppol_plots: False                         # `True` increases computation costs significantly (>times ~100), however, if even, this must only be run once
+    save_individual_ppol_plots: True                          # `True` increases computation costs significantly (>times ~100), however, if even, this must only be run once
 
 
 phase:                                                        # all phases will be processed (if theoretically they appear for station / event / v_model)

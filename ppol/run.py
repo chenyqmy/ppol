@@ -76,7 +76,7 @@ def ppol_main(config_file):
     ### CONFIG VARIABLES
     params                     = util.read_config(config_file=config_file)
     
-    data_folder                = params['general']['waveform_data']['data_folder']
+    data_top_dir               = params['general']['waveform_data']['data_top_dir']
     file_pattern               = params['general']['waveform_data']['file_pattern']
     network_ID                 = params['general']['station']['network_ID']
     station_ID                 = params['general']['station']['station_ID']
@@ -106,7 +106,7 @@ def ppol_main(config_file):
 
 
     ### OTHER VARIABLES
-    files           = util.get_files(data_folder, pattern=file_pattern)
+    files           = util.get_files(data_top_dir, pattern=file_pattern)
     net_sta_cha_ID  = '%s.%s.%s' % (network_ID, station_ID, channel_ID)
     outfile_text    = os.path.join( output_dir, '%s_ppol_results_all.txt' % net_sta_cha_ID)
     if save_individual_ppol_plots:
@@ -231,31 +231,31 @@ def ppol_main(config_file):
                             stream_ppol_filt.filter(filter_type, **filter_options)
                         stream_ppol_filt.trim(starttime=start_ppol_window, endtime=end_ppol_window)             # all traces important to have same start time & number of samples! 
 
-                        if Z_comp or Z_comp.lower()=='none':
-                            Z_trace = stream_ppol_filt.select(channel=Z_comp)[0]
-                        else:
+                        if not Z_comp or Z_comp.lower()=='none':
                             Z_trace = Trace(np.array([]))
+                        else:
+                            Z_trace = stream_ppol_filt.select(channel=Z_comp)[0]
                         N_trace = stream_ppol_filt.select(channel=N_comp)[0]
                         E_trace = stream_ppol_filt.select(channel=E_comp)[0]
 
                         # ppol_calc
-                        ppol_results = core.ppol_calc(N_trace.data, E_trace.data, Z_trace.data)
-                        BAZ_2D       = ppol_results[0]
-                        BAZ_err_2D   = ppol_results[1]
-                        BAZ_3D       = ppol_results[2]
-                        BAZ_err_3D   = ppol_results[3]
-                        INC_2D       = ppol_results[4]
-                        INC_err_2D   = ppol_results[5]
-                        INC_3D       = ppol_results[6]
-                        INC_err_3D   = ppol_results[7]
-                        SNR_HOR_2D   = ppol_results[8]
-                        SNR_3D       = ppol_results[9]
-                        SNR_RZp_2D   = ppol_results[10]
-                        SNR_RZp_3D   = ppol_results[11]
-                        POL_HOR_2D   = ppol_results[12]
-                        POL_3D       = ppol_results[13]
-                        POL_RZp_2D   = ppol_results[14]
-                        POL_RZp_3D   = ppol_results[15]
+                        ppol_measure = core.ppol(comp_N=N_trace, comp_E=E_trace, comp_Z=Z_trace)
+                        BAZ_2D       = ppol_measure.results[0]
+                        BAZ_err_2D   = ppol_measure.results[1]
+                        BAZ_3D       = ppol_measure.results[2]
+                        BAZ_err_3D   = ppol_measure.results[3]
+                        INC_2D       = ppol_measure.results[4]
+                        INC_err_2D   = ppol_measure.results[5]
+                        INC_3D       = ppol_measure.results[6]
+                        INC_err_3D   = ppol_measure.results[7]
+                        SNR_HOR_2D   = ppol_measure.results[8]
+                        SNR_3D       = ppol_measure.results[9]
+                        SNR_RZp_2D   = ppol_measure.results[10]
+                        SNR_RZp_3D   = ppol_measure.results[11]
+                        POL_HOR_2D   = ppol_measure.results[12]
+                        POL_3D       = ppol_measure.results[13]
+                        POL_RZp_2D   = ppol_measure.results[14]
+                        POL_RZp_3D   = ppol_measure.results[15]
 
                         # calculate station (mis-)orientation
                         orientation_2D = (event_BAZth-BAZ_2D) % 360             # Clockwise from geographic North to stated `N_comp` in config file
@@ -309,7 +309,7 @@ def ppol_main(config_file):
                         if save_individual_ppol_plots:
                             title        = '%s_EQ%s_%s%s_Phase%s_Preset%s_Offset%s_Filter%s' % (net_sta_cha_ID, event_time.strftime('%Y-%m-%dT%H:%M:%S'), event_magtype, event_mag, phase_name, preset, offset, filter_string)
                             outfile_plot = os.path.join( output_dir_plot, title+'.png' )
-                            core.ppol_plot(N_trace, E_trace, Z_trace, ppol_results=ppol_results, verticals=[phase_arrival], outfile_plot=outfile_plot, show=False)
+                            ppol_measure.plot(title=net_sta_cha_ID, verticals=[phase_arrival], outfile_plot=outfile_plot, show=False)
                             print(outfile_plot)
 
 
