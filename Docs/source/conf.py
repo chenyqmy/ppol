@@ -1,3 +1,5 @@
+#!/usr/bin/env python
+
 # Configuration file for the Sphinx documentation builder.
 #
 # This file only contains a selection of the most common options. For a full
@@ -15,12 +17,12 @@
 import os
 import sys
 sys.path.insert(0, os.path.abspath('.'))
-sys.path.insert(0, os.path.abspath('./../..')) # needed to show docstrings via `automodules`
+sys.path.insert(0, os.path.abspath('./../../')) # needed to show docstrings via `automodules`
 
-import mock
-MOCK_MODULES = ['numpy', 'scipy', 'matplotlib', 'mpl_toolkits', 'obspy', 'pandas', 'yaml']
-for mod_name in MOCK_MODULES:
-    sys.modules[mod_name] = mock.Mock()
+#import mock
+#MOCK_MODULES = ['numpy', 'scipy', 'matplotlib', 'mpl_toolkits', 'obspy', 'pandas', 'yaml']
+#for mod_name in MOCK_MODULES:
+#    sys.modules[mod_name] = mock.Mock()
 
 
 
