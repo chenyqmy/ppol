@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 # Copyright 2019 John-Robert Scholz
-#j
+#
 # This file is part of Ppol.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -57,7 +57,7 @@ from obspy.geodetics.base import gps2dist_azimuth, kilometer2degrees
 #####  ppol package imports  #####
 from ppol.util import read_config, get_files, circ_stat, _station_orientation_plot, sec2hms
 from ppol.math import fit_function1
-from ppol.core import ppol_fit
+from ppol.core import ppol, ppol_fit
 
 
 # P-wave polarization (wrappers to make all measurements & get statistics)
