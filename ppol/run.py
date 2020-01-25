@@ -55,7 +55,9 @@ from obspy.geodetics.base import gps2dist_azimuth, kilometer2degrees
 
 
 #####  ppol package imports  #####
-from ppol import util, core
+from ppol.util import read_config, get_files, circ_stat, _station_orientation_plot, sec2hms
+from ppol.math import fit_function1
+from ppol.core import ppol_fit
 
 
 # P-wave polarization (wrappers to make all measurements & get statistics)
@@ -74,7 +76,7 @@ def ppol_main(config_file):
 
 
     ### CONFIG VARIABLES
-    params                     = util.read_config(config_file=config_file)
+    params                     = read_config(config_file=config_file)
     
     data_top_dir               = params['general']['waveform_data']['data_top_dir']
     file_pattern               = params['general']['waveform_data']['file_pattern']
@@ -106,7 +108,7 @@ def ppol_main(config_file):
 
 
     ### OTHER VARIABLES
-    files           = util.get_files(data_top_dir, pattern=file_pattern)
+    files           = get_files(data_top_dir, pattern=file_pattern)
     net_sta_cha_ID  = '%s.%s.%s' % (network_ID, station_ID, channel_ID)
     outfile_text    = os.path.join( output_dir, '%s_ppol_results_all.txt' % net_sta_cha_ID)
     if save_individual_ppol_plots:
@@ -239,7 +241,7 @@ def ppol_main(config_file):
                         E_trace = stream_ppol_filt.select(channel=E_comp)[0]
 
                         # ppol_calc
-                        ppol_measure = core.ppol(comp_N=N_trace, comp_E=E_trace, comp_Z=Z_trace)
+                        ppol_measure = ppol(comp_N=N_trace, comp_E=E_trace, comp_Z=Z_trace)
                         BAZ_2D       = ppol_measure.results[0]
                         BAZ_err_2D   = ppol_measure.results[1]
                         BAZ_3D       = ppol_measure.results[2]
@@ -327,7 +329,7 @@ def ppol_main(config_file):
     ### FINAL OUTPUT SHELL  
     print(outfile_text)
     print()
-    print(u'Done in:   %s (h:m:s).' % util.sec2hms( time.time()-now ))
+    print(u'Done in:   %s (h:m:s).' % sec2hms( time.time()-now ))
 def ppol_eval(config_file, ppol_results_file_all):
 
     """
@@ -341,7 +343,7 @@ def ppol_eval(config_file, ppol_results_file_all):
 
 
     ### CONFIG VARIABLES
-    params     = util.read_config(config_file)
+    params     = read_config(config_file)
     
     N_comp     = params['general']['components']['N_comp']
 
@@ -378,8 +380,8 @@ def ppol_eval(config_file, ppol_results_file_all):
     orientations_3D = results_new.loc[:,'ORI_3D']
 
     # Error calculation for means / meadians (cirular statistics)
-    mean2D, ang_deviation2D, circ_STD2D, median2D, mad2D, smad2D = util.circ_stat(orientations_2D)
-    mean3D, ang_deviation3D, circ_STD3D, median3D, mad3D, smad3D = util.circ_stat(orientations_3D)
+    mean2D, ang_deviation2D, circ_STD2D, median2D, mad2D, smad2D = circ_stat(orientations_2D)
+    mean3D, ang_deviation3D, circ_STD3D, median3D, mad3D, smad3D = circ_stat(orientations_3D)
 
     STD_factor       = errors['mean']
     SMAD_factor      = errors['median']
@@ -400,7 +402,7 @@ def ppol_eval(config_file, ppol_results_file_all):
             results_mean2D                  = results_new.loc[ (results_new['ORI_2D']>=lower_bound) & (results_new['ORI_2D']<=upper_bound)  ]
         else:    # case were upper bound went over 360° and thus is set to something >0 ..
             results_mean2D                  = results_new.loc[ (results_new['ORI_2D']>=lower_bound) | (results_new['ORI_2D']<=upper_bound)  ]
-        mean2D, ang_deviation2D, _, _, _, _ = util.circ_stat( results_mean2D.loc[:,'ORI_2D'] )
+        mean2D, ang_deviation2D, _, _, _, _ = circ_stat( results_mean2D.loc[:,'ORI_2D'] )
         ang_deviation2D                    *= STD_factor
         ang_deviation2D                     = np.min([ang_deviation2D, 180])
         
@@ -411,7 +413,7 @@ def ppol_eval(config_file, ppol_results_file_all):
             results_median2D                = results_new.loc[ (results_new['ORI_2D']>=lower_bound) & (results_new['ORI_2D']<=upper_bound)  ]
         else:    # case were upper bound went over 360° and is thus set to something >0 ..
             results_median2D                = results_new.loc[ (results_new['ORI_2D']>=lower_bound) | (results_new['ORI_2D']<=upper_bound)  ]
-        _, _, _, median2D, _, smad2D        = util.circ_stat( results_median2D.loc[:,'ORI_2D'] )
+        _, _, _, median2D, _, smad2D        = circ_stat( results_median2D.loc[:,'ORI_2D'] )
         smad2D                             *= SMAD_factor
         smad2D                              = np.min([smad2D, 180])
         
@@ -422,7 +424,7 @@ def ppol_eval(config_file, ppol_results_file_all):
             results_mean3D                  = results_new.loc[ (results_new['ORI_3D']>=lower_bound) & (results_new['ORI_3D']<=upper_bound)  ]
         else:    # case were upper bound went over 360° and is thus set to something >0 ..
             results_mean3D                  = results_new.loc[ (results_new['ORI_3D']>=lower_bound) | (results_new['ORI_3D']<=upper_bound)  ]
-        mean3D, ang_deviation3D, _, _, _, _ = util.circ_stat( results_mean3D.loc[:,'ORI_3D'] )
+        mean3D, ang_deviation3D, _, _, _, _ = circ_stat( results_mean3D.loc[:,'ORI_3D'] )
         ang_deviation3D                    *= STD_factor
         ang_deviation3D                     = np.min([ang_deviation3D, 180])
         
@@ -433,7 +435,7 @@ def ppol_eval(config_file, ppol_results_file_all):
             results_median3D                = results_new.loc[ (results_new['ORI_3D']>=lower_bound) & (results_new['ORI_3D']<=upper_bound)  ]
         else:   # case were upper bound went over 360° and is thus set to something >0 ..
             results_median3D                = results_new.loc[ (results_new['ORI_3D']>=lower_bound) | (results_new['ORI_3D']<=upper_bound)  ]
-        _, _, _, median3D, _, smad3D        = util.circ_stat( results_median3D.loc[:,'ORI_3D'] )
+        _, _, _, median3D, _, smad3D        = circ_stat( results_median3D.loc[:,'ORI_3D'] )
         smad3D                             *= SMAD_factor
         smad3D                              = np.min([smad3D, 180])
 
@@ -452,8 +454,8 @@ def ppol_eval(config_file, ppol_results_file_all):
     y_mean2D                         = results_mean2D['ORI_2D']
     y_sigma_mean2D                   = results_mean2D['BAZ_ERR_2D']
     initial_guesses                  = [mean2D, 1, 1, 1, 1]
-    fits_mean2D, fits_err_mean2D     = core.ppol_fit(util.fit_function1, x_mean2D, y_mean2D, sigma=y_sigma_mean2D, p0=initial_guesses)
-    residual_mean2D                  = y_mean2D-util.fit_function1(x_mean2D, *fits_mean2D)
+    fits_mean2D, fits_err_mean2D     = ppol_fit(fit_function1, x_mean2D, y_mean2D, sigma=y_sigma_mean2D, p0=initial_guesses)
+    residual_mean2D                  = y_mean2D-fit_function1(x_mean2D, *fits_mean2D)
     dof_mean2D                       = len(x_mean2D) - 5
     Xsq_red_mean2D                   = np.sum( (residual_mean2D / y_sigma_mean2D) ** 2) / dof_mean2D
     
@@ -461,8 +463,8 @@ def ppol_eval(config_file, ppol_results_file_all):
     y_median2D                       = results_median2D['ORI_2D']
     y_sigma_median2D                 = results_median2D['BAZ_ERR_2D']
     initial_guesses                  = [median2D, 1, 1, 1, 1]
-    fits_median2D, fits_err_median2D = core.ppol_fit(util.fit_function1, x_median2D, y_median2D, sigma=y_sigma_median2D, p0=initial_guesses)
-    residual_median2D                = y_median2D-util.fit_function1(x_median2D, *fits_median2D)
+    fits_median2D, fits_err_median2D = ppol_fit(fit_function1, x_median2D, y_median2D, sigma=y_sigma_median2D, p0=initial_guesses)
+    residual_median2D                = y_median2D-fit_function1(x_median2D, *fits_median2D)
     dof_median2D                     = len(x_median2D) - 5
     Xsq_red_median2D                 = np.sum( (residual_median2D / y_sigma_median2D) ** 2) / dof_median2D
     
@@ -470,8 +472,8 @@ def ppol_eval(config_file, ppol_results_file_all):
     y_mean3D                         = results_mean3D['ORI_3D']
     y_sigma_mean3D                   = results_mean3D['BAZ_ERR_3D']
     initial_guesses                  = [mean3D, 1, 1, 1, 1]
-    fits_mean3D, fits_err_mean3D     = core.ppol_fit(util.fit_function1, x_mean3D, y_mean3D, sigma=y_sigma_mean3D, p0=initial_guesses)
-    residual_mean3D                  = y_mean3D-util.fit_function1(x_mean3D, *fits_mean3D)
+    fits_mean3D, fits_err_mean3D     = ppol_fit(fit_function1, x_mean3D, y_mean3D, sigma=y_sigma_mean3D, p0=initial_guesses)
+    residual_mean3D                  = y_mean3D-fit_function1(x_mean3D, *fits_mean3D)
     dof_mean3D                       = len(x_mean3D) - 5
     Xsq_red_mean3D                   = np.sum( (residual_mean3D / y_sigma_mean3D) ** 2) / dof_mean3D
     
@@ -479,8 +481,8 @@ def ppol_eval(config_file, ppol_results_file_all):
     y_median3D                       = results_median3D['ORI_3D']
     y_sigma_median3D                 = results_median3D['BAZ_ERR_3D']
     initial_guesses                  = [median3D, 1, 1, 1, 1]
-    fits_median3D, fits_err_median3D = core.ppol_fit(util.fit_function1, x_median3D, y_median3D, sigma=y_sigma_median3D, p0=initial_guesses)
-    residual_median3D                = y_median3D-util.fit_function1(x_median3D, *fits_median3D)
+    fits_median3D, fits_err_median3D = ppol_fit(fit_function1, x_median3D, y_median3D, sigma=y_sigma_median3D, p0=initial_guesses)
+    residual_median3D                = y_median3D-fit_function1(x_median3D, *fits_median3D)
     dof_median3D                     = len(x_median3D) - 5
     Xsq_red_median3D                 = np.sum( (residual_median3D / y_sigma_median3D) ** 2) / dof_median3D
     
@@ -610,7 +612,7 @@ def ppol_eval(config_file, ppol_results_file_all):
                [x_mean3D,   y_mean3D,   y_sigma_mean3D,   mean3D,   ang_deviation3D, fits_mean3D,   fits_err_mean3D,   '%s Mean 3D'   % station, len(results_mean3D),   N_comp],
                [x_median3D, y_median3D, y_sigma_median3D, median3D, smad3D,          fits_median3D, fits_err_median3D, '%s Median 3D' % station, len(results_median3D), N_comp]]
 
-    util._station_orientation_plot(results, outfile=output_retained_plot, show=False)
+    _station_orientation_plot(results, outfile=output_retained_plot, show=False)
 
 
 

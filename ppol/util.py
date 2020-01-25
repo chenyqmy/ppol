@@ -279,191 +279,6 @@ def headercheck_random(mother_dir=None, pattern='*', sample_size=30, level='norm
         # FINAL OUTPUT
         print('Done. You checked on %s / %s possible file(s).' % (sample_size, len(files)) )
 
-# Mathematical
-def covariance_matrix(*observables, demean_before=True, bias=False):
-    
-    """
-    Calculate covariance matrix using numpy.
-    Refer to:
-        http://docs.scipy.org/doc/numpy/reference/generated/numpy.cov.html
-    
-    Basic:
-        COVA_mat = Y'*Y/N (biased) OR Y'*Y/(N-1) (unbiased), where Y is centered data matrix with 
-        len(observables) as columns and observations i .. N as rows
-    """
-
-    
-    ### put passed data of observable into matrix (check of each observable has N datapoints is later)
-    matrix = np.array( observables )
-    
-    
-    ### check if observable objects have same length
-    try:
-        matrix.shape[1]
-    except IndexError:      # can't index number of columns because they are different for the rows --> not same length of passed data
-        sys.exit( "ERROR: Lengths of observables don't match." )
-    
-
-    ### de-meaning
-    if demean_before:
-        # centered data matrix with columns as observables (2 or 3) and rows as observations i .. N
-        mean        = matrix.mean(axis=1)   # mean along rows
-        matrix      = (matrix.T - mean).T   # remove mean from rows with tiny hack
-    
-
-    ### Calculate covariance matrix : Y'*Y/N (biased) OR Y'*Y/(N-1) (unbiased) 
-    cova_matrix = np.cov( matrix, bias=bias )
-    
-    return cova_matrix
-def rotate_2D(comp_1, comp_2, angle, clockwise=True):
-
-    """
-    This function rotates 2 data arrays (e.g., seismological component data) 
-    into the desired coordinate system using `angle` (clockwise direction by default).
-
-    The given algorithm works for 'comp_2' being oriented 90° clockwise to 'comp_1'.
-
-    ^  
-    | comp_1
-    |
-    |
-    |
-    0------> comp_2
-
-
-    :type comp_1:  np.array
-    :param comp_1: List with floats representing data.
-                   Note 'comp_1' is oriented 90° counter-clockwise to 'comp_2'.
-
-    :type comp_2:  np.array
-    :param comp_2: List with floats representing data.
-                   Note 'comp_2' is oriented 90° clockwise to 'comp_1'.
-
-    :type angle:  float
-    :param angle: Angle about which both data traces are rotated. Can be negative.
-
-    :type clockwise:  bool
-    :param clockwise: if True  :         clockwise rotation of both data traces 
-                      if False : counter-clockwise rotation of both data traces 
-
-    :type return:  np.array, np.array
-    :param return: rotated data lists
-    """
-
-    if not clockwise:
-        angle = 360-angle               # convert angle to as it would be clockwise rotation
-
-
-    comp_1_new =  comp_1*np.cos(angle*np.pi/180) + comp_2*np.sin(angle*np.pi/180)
-    comp_2_new = -comp_1*np.sin(angle*np.pi/180) + comp_2*np.cos(angle*np.pi/180)
-
-    return comp_1_new, comp_2_new
-def unit_vector(vec):
-
-    """ 
-    Returns the unit vector of the vector (=array).  
-    """
-
-    return vec / np.linalg.norm(vec)
-def circ_stat(*angles, axis = None):
-
-    """
-    The arithmetic mean / median is not always appropriate for angles.
-    For this, polar angles are converted to cartesian coordinates, the mean / median
-    is then calculated, and the result finally converted back to polar coordinates.
-
-    Check for example:
-    https://en.wikipedia.org/wiki/Directional_statistics
-    
-    ---------
-
-    INPUT: *angles: either angles to be transformed seperated by comma
-                    or one list with all angles inside. 
-
-                    All values must be floats, not strings.
-
-
-    :param mean: circular mean of angles
-
-    :param ang_deviation: corresponds to one standard deviation
-                          This estimate is used for circular mean errors in the
-                          Ppol package.
-                          Paper:
-                            Berens, P., 2009. CircStat: a MATLAB toolbox for circular 
-                            statistics, J. Stat. Softw., 31(10), 1–21.
-
-    :param circ_STD: circular standard deviation, according to common sources.
-                     This estimate is NOT used for circular mean errors in the
-                     Ppol package.
-
-    :param median: circular median of angles. If len(list) = odd, median is 
-                   value in the middle. If len(list) = even, left &
-                   right values are interpolated.
-
-    :param mad: median absolute deviation, according to common sources
-                This estimate is NOT used for circular median errors in the
-                Ppol package.
-
-    :param smad: mad times 1.4826, is approx. standad deviation
-                 (for normally, gaussian distributed data)
-                 This estimate is used for circular mean errors in the
-                 Ppol package.                 
-                 Paper: 
-                   Rousseeuw, P.J. & Croux, C., 1993. Alternatives to the median 
-                   absolute deviation, J. Am. Stat. Assoc., 88(424), 1273–1283
-
-    :return: mean, ang_deviation, circ_STD, median, mad, smad
-    """
-
-
-
-    ### CONVERT ANGLES FROM DEGREE INTO RADIANTS
-    if isinstance( angles[0], (list, tuple, np.ndarray)):
-        angles = angles[0]
-    angles_rad = np.array( angles ) / 180*np.pi
-
-
-
-    ### CIRCUCLAR MEAN
-    mean_rad = np.arctan2( np.mean( np.sin(angles_rad),axis ), np.mean( np.cos(angles_rad),axis ) )
-    mean     = (mean_rad * 180/np.pi) % 360
-
-    # calc length of  mean resultant vector of  circular distribution
-    if np.ma.isMaskedArray(angles_rad) and angles_rad.mask.shape!=():
-        N = np.sum(~angles_rad.mask,axis)
-    else:
-        if axis is None:
-            N = angles_rad.size
-        else:
-            N = angles_rad.shape[axis]
-    R = np.sqrt( np.sum(np.sin(angles_rad),axis)**2 + np.sum(np.cos(angles_rad),axis)**2 ) / N
-
-    # error estimates
-    circ_Var      = 1-R                                         # circular variance
-    circ_STD      = np.sqrt( -2*np.log(R) ) * 180/np.pi         # circular STD: values between 0 and infinity (without term: 180/np.pi)
-    ang_deviation = np.sqrt(  2*(1-R)     ) * 180/np.pi         # values between 0 and sqrt(2)  (without term: 180/np.pi) check:  Berens, P. (2009). CircStat: A MATLAB toolbox for circular statistics
-    #print('circ stat: ', mean, ang_deviation, circ_STD)
-
-
-    ### CIRCULAR MEDIAN
-    median_rad = np.arctan2( np.median( np.sin(angles_rad),axis ), np.median( np.cos(angles_rad),axis ) )
-    median     = (median_rad * 180/np.pi) % 360
-
-    mad_rad = np.arctan2( np.median( np.absolute(np.sin(angles_rad-median_rad)) ), np.median( np.absolute( np.cos(angles_rad-median_rad) )) )
-    mad = mad_rad * 180/np.pi
-    smad = 1.4826 * mad
-
-
-
-    ### RETURN
-    return mean, ang_deviation, circ_STD, median, mad, smad
-def fit_function1(x, a, b, c, d, e):
-    
-    """
-    `x` data should be in radiants.
-    """
-    
-    return a + b * np.sin(x) + c * np.cos(x) + d * np.sin(2*x) + e * np.cos(2*x)    # 
 
 # Illustrational
 class _Arrow3D(FancyArrowPatch):
@@ -496,21 +311,6 @@ def _station_orientation_plot(parameters, outfile=None, show=True):
 
     # Helper function
     def _plot_axis_station_orientation(ax, x_data, y_data, y_sigmas, average, average_err, fits, fits_err, title, n, N_comp):
-        def _split_into_connecting_parts(array, distance=1):
-            i    = 0
-            last = 0
-
-            while True:
-                try:
-                    if array[i+1]-array[i] != distance:
-                        yield array[last:i+1]
-                        last = i+1
-                
-                    i += 1
-                        
-                except: # last index reached
-                    yield array[last:]
-                    break
 
 
         # variables
@@ -566,12 +366,12 @@ def _station_orientation_plot(parameters, outfile=None, show=True):
 
 
         # ppol fit function - making sure that above 360° and below 0° plots are correct
-        for n, array in enumerate(_split_into_connecting_parts(index_correct)):
+        for n, array in enumerate(split_into_connecting_parts(index_correct)):
             if n==0:
                 ax.plot(x_linspace[array], (fit_function1(x_linspace[array]*np.pi/180, *fits)), ls='--',  c='orange', label=r'orient($\Theta$)=A1+A2 sin($\Theta$)+A3 cos($\Theta$)+A4 sin(2$\Theta$)+A5 cos(2$\Theta$)')
             else:
                 ax.plot(x_linspace[array], (fit_function1(x_linspace[array]*np.pi/180, *fits)), ls='--',  c='orange')
-        for array in _split_into_connecting_parts(index_ncorrect):
+        for array in split_into_connecting_parts(index_ncorrect):
             ax.plot(x_linspace[array], (fit_function1(x_linspace[array]*np.pi/180, *fits))%360, ls='--',  c='orange')
 
 
@@ -623,7 +423,7 @@ def _station_orientation_plot(parameters, outfile=None, show=True):
     if show:        
         plt.show()
     plt.close()
-def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel='x-axis', ylabel='y-axis', x_invert=False, y_invert=False, xlim=(), ylim=(), verts=(), legend_loc='best', axis=False, outfile=None, show=True):
+def quick_plot(*y, x=None, data_labels=(), lw=1.5, win_title='', title='', xlabel='Data points', ylabel='Amplitude', x_invert=False, y_invert=False, xlim=None, ylim=None, verts=None, horis=None, legend_loc='best', axis=False, outfile=None, show=True):
 
     """
     This function allows for some convenient, quick 2-D plotting.
@@ -725,16 +525,20 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
 
 
     ### Labels
-    if len(data_labels)!=len(y):    # not same amount of entries (also true if none given)
-        
-        if all(isinstance(ele, Trace) for ele in y):
-            labels = [trace.id if trace.data.any() else None for trace in y]    # empty data don't get a label
+    if data_labels is not None:
+        if len(data_labels)!=len(y):    # not same amount of entries (also true if none given)
+            
+            if all(isinstance(ele, Trace) for ele in y):
+                labels = [trace.id if trace.data.any() else None for trace in y]    # empty data don't get a label
+
+            else:
+                labels = ['Data %s' % (i+1) for i in range(len(y))]
 
         else:
-            labels = ['Data %s' % (i+1) for i in range(len(y))]
+            labels = data_labels
 
     else:
-        labels = data_labels
+        labels = [None for i in range(len(y))]
 
 
 
@@ -742,15 +546,15 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
     for j, data in enumerate(y):
 
         if isinstance(data, Trace):
-            if list(x):
+            if x is not None:
                 if all(isinstance(ele, (UTCDateTime, datetime.datetime, str)) for ele in x):
-                    x     = [UTCDateTime(e).datetime for e in x]    # convert all to datetime.datetime objects
-                    x     = mdates.date2num(x)                      # convert all to matplotlib times (wouldn't need to, but for later it is need as ax.get_xlim() retrieves matplotlib times!)
+                    xdata = [UTCDateTime(e).datetime for e in x]    # convert all to datetime.datetime objects
+                    xdata = mdates.date2num(x)                      # convert all to matplotlib times (wouldn't need to, but for later it is need as ax.get_xlim() retrieves matplotlib times!)
                     ax.plot_date(x, data.data, '-', lw=lw, label=labels[j])
                     #myFmt = mdates.DateFormatter()
                     #ax.xaxis.set_major_formatter(myFmt)                # because we want dates in customised way, not matplotlib times
                 else:   # normal array, relative times, matlab times, or POSIX timestamps
-                    ax.plot(x, data, lw=lw, label=labels[j])        
+                    ax.plot(xdata, data, lw=lw, label=labels[j])        
             else:
                 xdata = data.times(type="matplotlib")
                 ax.plot_date(xdata, data.data, '-', lw=lw, label=labels[j])
@@ -764,7 +568,7 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
             return
 
         else:
-            if list(x):
+            if x is not None:
                 if all(isinstance(ele, (UTCDateTime, datetime.datetime, str)) for ele in x):
                     xdata = [UTCDateTime(e).datetime for e in x]    # convert all to datetime.datetime objects
                     #xdata = mdates.date2num(xdata)                     # convert all to matplotlib times (wouldn't need to, but for later it is need as ax.get_xlim() retrieves matplotlib times!)
@@ -780,15 +584,14 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
 
 
     ### Limits of x- and y-axis
-    if list(xlim):
-        if all(isinstance(ele, (UTCDateTime, datetime.datetime, str)) for ele in x):
+    if xlim is not None:
+        if all(isinstance(ele, (UTCDateTime, datetime.datetime, str)) for ele in xlim):
             xlim = [UTCDateTime(e).datetime for e in xlim]
             xlim = [mdates.date2num(e) for e in xlim]
         ax.set_xlim( xlim )
-    else:
-        xlim = ax.get_xlim()
     
-    if list(ylim):
+
+    if ylim is not None:
         ax.set_ylim( ylim )
     else:           # make sure ylim is according to newly set xlim
         y_mins = []
@@ -796,7 +599,7 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
         for line in ax.lines:
             x = line.get_xdata()
             y = line.get_ydata()
-            i = np.where( (x >= xlim[0]) & (x <= xlim[1]) )[0]          # all indexes of y_data according to xlim
+            i = np.where( (x >= ax.get_xlim()[0]) & (x <= ax.get_xlim()[1]) )[0]          # all indexes of y_data according to xlim
             try:                                                        # e.g. if one of the `y` is empty
                 line_min = y[i].min()                                   # get minimum y within all data according to xlim
                 line_max = y[i].max()                                   # get maximum y within all data according to xlim
@@ -805,29 +608,35 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
             except ValueError:
                 continue
 
-        y_min = min(y_mins)
-        y_max = max(y_maxs)
-        ylim  = [y_min-0.025*np.abs(y_max-y_min), y_max+0.025*np.abs(y_max-y_min)] # give 2.5% margin that works both for pos. & neg. values 
-        ax.set_ylim( ylim )     
-
-
-    
-    ### Vertical lines for data indications
+        y_min = min(y_mins, default=None)
+        y_max = max(y_maxs, default=None)
+        if y_min is not None and y_max is not None:
+            ylim = [y_min-0.025*np.abs(y_max-y_min), y_max+0.025*np.abs(y_max-y_min)] # give 2.5% margin that works both for pos. & neg. values 
+            ax.set_ylim( ylim )     
+        else:
+            print(u'WARNING: quick_plot: specified `xlim` outside data boundaries.')
     xlim    = ax.get_xlim()
     ylim    = ax.get_ylim()
-    colours = ['k', 'grey', 'lightgrey', 'red', 'green']
-    if list(verts):
 
-        try:
-            if not all(isinstance(ele, (np.ndarray, tuple, list)) for ele in verts):    #empty list `()` or `[]` is True ..
-                raise TypeError
-        except TypeError:   # UTCDateTime object is not iterable (case when verts= list of UTCDateTimes only)
-            verts = [verts]                                                             # make list of lists so fo-loops work
+    
+
+    ### Vertical lines for data indications
+    colours = ['k', 'grey', 'lightgrey', 'red', 'green']
+    if verts is not None:
+                                                        # make list of lists so fo-loops work
 
         for k, vert in enumerate(verts):
             colour_index = k % len(colours)
-            for vline in vert:
                     
+            if isinstance(vert, (np.ndarray, tuple, list)): 
+                pass
+
+            else:
+                vert = [vert]
+
+
+            for vline in vert:
+
                 if isinstance(vline, (UTCDateTime, datetime.datetime, str)):
                     vline = UTCDateTime( vline )
                     vline = mdates.date2num(vline.datetime)
@@ -844,6 +653,23 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
 
 
 
+    ### Horinzontal lines for data indications
+    colours = ['deepskyblue','darkorange','olivedrab', 'indianred', 'orchid', 'red', 'sienna']
+    if horis is not None:
+                                                          # make list of lists so fo-loops work
+        for k, hori in enumerate(horis):
+            colour_index = k % len(colours)
+
+            if isinstance(hori, (np.ndarray, tuple, list)):
+                pass
+
+            else:
+                hori = [hori]
+
+
+            for hline in hori:
+                ax.plot( xlim, [hline, hline], lw=1, color=colours[colour_index])
+
     ### Saving & showing ..
     ax.legend(loc=legend_loc)
     if axis:
@@ -856,9 +682,9 @@ def quick_plot(*y, x=[], data_labels=[], lw=1.5, win_title='', title='', xlabel=
 
     if show:        
         plt.show()
-    else:
-        return fig
+    
     plt.close()
+    
 
 
 #####  _ _ N A M E _ _ = = " _ _ M A I N _ _ "  #####
