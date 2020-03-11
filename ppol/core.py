@@ -49,8 +49,8 @@ from obspy.signal import rotate
 
 
 #####  ppol utils import  #####
-from seisglitch.util import quick_plot, _Arrow3D
-from seisglitch.math import covariance_matrix, rotate_2D, unit_vector
+from ppol.util import quick_plot, _Arrow3D
+from ppol.math import covariance_matrix, rotate_2D, unit_vector
 
 
 # data gaps

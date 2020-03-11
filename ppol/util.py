@@ -539,7 +539,7 @@ def quick_plot(*y,
     if xscale:
         ax.set_xscale(xscale)
     if yscale:
-        ax.set_xscale(yscale)
+        ax.set_yscale(yscale)
 
     if xinvert:
         ax.invert_xaxis()
@@ -708,7 +708,6 @@ def quick_plot(*y,
 
     if not keep_open:
         plt.close()
-
 
 #####  _ _ N A M E _ _ = = " _ _ M A I N _ _ "  #####
 if __name__ == "__main__":
