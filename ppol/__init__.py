@@ -58,6 +58,6 @@ Also, if you acknowledge that people have done work before people have done work
 """
 
 
-### VERSION
+### VERSION / AUTHOR
 __version__ = '0.0.2'
 __author__  = 'John-Robert Scholz'

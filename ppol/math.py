@@ -31,13 +31,13 @@ import numpy as np
 
 def covariance_matrix(*observables, demean_before=False, bias=False):
     
-    """
+    r"""
     Calculate covariance matrix using numpy.
     Refer to:
         http://docs.scipy.org/doc/numpy/reference/generated/numpy.cov.html
     
     Basic:
-        COVA_mat = Y'*Y/N (biased) OR Y'*Y/(N-1) (unbiased), where Y is centered data matrix with 
+        COVA_mat = Y'\*Y/N (biased) OR Y'\*Y/(N-1) (unbiased), where Y is centered data matrix with 
         len(observables) as columns and observations i .. N as rows
     """
 
@@ -66,18 +66,18 @@ def covariance_matrix(*observables, demean_before=False, bias=False):
     return cova_matrix
 def rotate_2D(comp_1, comp_2, angle, clockwise=True):
 
-    """
+    r"""
     This function rotates 2 data arrays (e.g., seismological component data) 
     into the desired coordinate system using `angle` (clockwise direction by default).
 
     The given algorithm works for 'comp_2' being oriented 90° clockwise to 'comp_1'.
 
     ^  
-    | comp_1
-    |
-    |
-    |
-    0------> comp_2
+    \| comp_1
+    \|
+    \|
+    \|
+    o------> comp_2
 
 
     :type comp_1:  np.array

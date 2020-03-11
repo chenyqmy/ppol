@@ -44,4 +44,3 @@ thus creating symbolic links to the module files, avoiding having to re-compile 
 
 .. _Anaconda: https://www.anaconda.com/
 .. _Miniconda: https://docs.conda.io/en/latest/miniconda.html
-.. _bugs: https://conda-forge.org/docs/user/tipsandtricks.html

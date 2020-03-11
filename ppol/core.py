@@ -49,8 +49,8 @@ from obspy.signal import rotate
 
 
 #####  ppol utils import  #####
-from ppol.util import quick_plot, _Arrow3D
-from ppol.math import covariance_matrix, rotate_2D, unit_vector
+from seisglitch.util import quick_plot, _Arrow3D
+from seisglitch.math import covariance_matrix, rotate_2D, unit_vector
 
 
 # data gaps
@@ -62,13 +62,13 @@ def ppol_fit(fit_func, BAZs, orientations, sigma=None, absolute_sigma=True, p0=N
     Detailed discription ...
 
 
-    Parameters:
-    -----------
+    Parameters
+    ----------
     func : function
         should return y-values in radiants.
-    BAZs : list)
+    BAZs : list
         jkfdslagwfsil
-    orientations : list)
+    orientations : list
         dsftlögjedsflh
     sigma : bool
         sklgjsag
@@ -76,8 +76,6 @@ def ppol_fit(fit_func, BAZs, orientations, sigma=None, absolute_sigma=True, p0=N
         djskaygj
     p0 : list
         dffe
-
-
 
     .. _scipy.optimize.curve_fit: https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.curve_fit.html
     """
@@ -124,7 +122,7 @@ def ppol_fit(fit_func, BAZs, orientations, sigma=None, absolute_sigma=True, p0=N
 class ppol():
 
     """
-    TODO:
+    TO DO:
         - data gaps
     """
 
@@ -150,10 +148,16 @@ class ppol():
         When calling print(...)
         """
 
+        if self.fix_angles == 'AMP':
+            info = '(in this mode, radial-transverse data are ambiguous but BAZs & INCs are correct)'
+        else:
+            info = ''
+
         if print_3D:
             string =    u'\n' \
                       + u'PPOL CALCULATIONS: %s   \n' % tag \
-                      + u'   %11s : %s            \n' % ('demeaned',   self.demeaned) \
+                      + u'   %11s : %s %s         \n' % ('Fix angles', self.fix_angles, info) \
+                      + u'   %11s : %s            \n' % ('demeaned',   self.demeaned)   \
                       + u'   %11s : %s            \n' % ('NPTS',       len(self.trace_N.data)) \
                       + u'   %11s : %-5.1f ± %3.1f\n' % ('BAZ_2D',     self.results[0], self.results[1]) \
                       + u'   %11s : %-5.1f ± %3.1f\n' % ('BAZ_3D',     self.results[2], self.results[3]) \
@@ -167,24 +171,25 @@ class ppol():
                       + u'   %11s : %-10.3f       \n' % ('POL_3D',     self.results[13]) \
                       + u'   %11s : %-10.3f       \n' % ('POL_RZp_2D', self.results[14]) \
                       + u'   %11s : %-10.3f       \n' % ('POL_RZp_3D', self.results[15]) \
-                      + u'   %11s : %s            \n' % ('EigVecs_2D', self.results[20][0]) \
-                      + u'   %11s : %s            \n' % (''          , self.results[20][1]) \
-                      + u'   %11s : %s            \n' % ('EigVals_2D', self.results[21]) \
-                      + u'   %11s : %s            \n' % ('EigVecs_3D', self.results[22][0]) \
-                      + u'   %11s : %s            \n' % (''          , self.results[22][1]) \
-                      + u'   %11s : %s            \n' % (''          , self.results[22][2]) \
-                      + u'   %11s : %s              ' % ('EigVals_3D', self.results[23])
+                      + u'   %11s : %s            \n' % ('EigVecs_2D', self.results[16][0]) \
+                      + u'   %11s : %s            \n' % (''          , self.results[16][1]) \
+                      + u'   %11s : %s            \n' % ('EigVals_2D', self.results[17]) \
+                      + u'   %11s : %s            \n' % ('EigVecs_3D', self.results[18][0]) \
+                      + u'   %11s : %s            \n' % (''          , self.results[18][1]) \
+                      + u'   %11s : %s            \n' % (''          , self.results[18][2]) \
+                      + u'   %11s : %s              ' % ('EigVals_3D', self.results[19])
         else:
             string =    u'\n' \
                       + u'PPOL CALCULATIONS: %s   \n' % tag \
+                      + u'   %11s : %s            \n' % ('Fix angles', self.fix_angles) \
                       + u'   %11s : %s            \n' % ('demeaned',   self.demeaned) \
                       + u'   %11s : %s            \n' % ('NPTS',       len(self.trace_N.data)) \
                       + u'   %11s : %-5.1f ± %3.1f\n' % ('BAZ_2D',     self.results[0], self.results[1]) \
                       + u'   %11s : %-10.1g       \n' % ('SNR_HOR_2D', self.results[8]) \
                       + u'   %11s : %-10.3f       \n' % ('POL_HOR_2D', self.results[12]) \
-                      + u'   %11s : %s            \n' % ('EigVecs_2D', self.results[20][0]) \
-                      + u'   %11s : %s            \n' % (''          , self.results[20][1]) \
-                      + u'   %11s : %s              ' % ('EigVals_2D', self.results[21])
+                      + u'   %11s : %s            \n' % ('EigVecs_2D', self.results[16][0]) \
+                      + u'   %11s : %s            \n' % (''          , self.results[16][1]) \
+                      + u'   %11s : %s              ' % ('EigVals_2D', self.results[17])
 
         return string
     def _assign_traces(self, comp_N=None, comp_E=None, comp_Z=None, stream=None):
@@ -259,7 +264,6 @@ class ppol():
         start_Z = self.trace_Z.stats.starttime
 
         if len_Z != 0:
-
             if len_N!=len_E or len_N!=len_Z or len_E!=len_Z:
                 print(u'ERROR: Data lengths of components are not equal. Cannot perform ppol analysis.')
                 sys.exit()
@@ -270,11 +274,21 @@ class ppol():
                 sys.exit()
 
 
-        if start_N!=start_E or start_N!=start_Z or start_E!=start_Z:
-            print('WARNING: Data do not start at the same time. Analysis is performed nevertheless.')
+        if len_Z != 0:
+            if start_N!=start_E or start_N!=start_Z or start_E!=start_Z:
+                print(u'WARNING: Data do not start at the same time. Ppol analysis is performed nevertheless.')
+                print('  '+self.trace_N.__str__())
+                print('  '+self.trace_E.__str__())
+                print('  '+self.trace_Z.__str__())
+
+        else:
+            if start_N!=start_E:
+                print(u'WARNING: Data do not start at the same time. Ppol analysis is performed nevertheless.')
+                print('  '+self.trace_N.__str__())
+                print('  '+self.trace_E.__str__())
     def calc(self, bias=False, fix_angles='EQ', Xoffset_samples_for_amplitude=None, **kwargs):
 
-        """
+        r"""
         DO INDIVIDUAL PPOL MEASUREMENTS
 
         Take data arrays and perform 2-D and 3-D principle component
@@ -285,11 +299,11 @@ class ppol():
         Useful for seismology, for example.
 
         |       ^  
-        |       | data_1
-        |       |
-        |       |
-        |       |
-        |       x--------> data_2
+        |       \| data_1
+        |       \|
+        |       \|
+        |       \|
+        |       x------------> data_2
         |     data_Z 
         |  (pointing to you)
 
@@ -300,8 +314,11 @@ class ppol():
                    -->  3-D data  -->  BAZ unknown  -->  no 180° ambiguity (because P-wave must arrive from below, i.e. INC must >0°, or because of known, expected first motion)
           R-waves  -->  3-D data  -->  BAZ unknown  -->  no 180° ambiguity (retrogradicity, however, this algoirthmus does not treat surface / Rayleigh waves).
 
-        Note: an unknown event BAZ is the same as an unknown station orientation
-              with a known event BAZ.
+        Note
+        ----
+
+            An unknown event BAZ is the same as an unknown station orientation
+            with a known event BAZ.
 
         This function does not demean data before running.
         """
@@ -309,6 +326,8 @@ class ppol():
 
 
         ### assign needed data
+        self.fix_angles = fix_angles.upper()
+
         data_1 = self.trace_N.data
         data_2 = self.trace_E.data
         data_Z = self.trace_Z.data
@@ -322,13 +341,13 @@ class ppol():
             ### 2-D phi, horizontal plane
             covariance_matrix_2D_hori      = covariance_matrix(data_1, data_2, bias=bias)                                  # does be default no demeaning internally!
             eig_val_2D, eig_vec_2D         = np.linalg.eig(covariance_matrix_2D_hori)
-            index_array_descending_eig_val = eig_val_2D.argsort()[::-1]
-            eig_val_2D                     = eig_val_2D[index_array_descending_eig_val]                                    # E-values descending
-            eig_vec_2D                     = eig_vec_2D[:,index_array_descending_eig_val]                                  # E-vectors sorted acc. to E-values
+            index_array_descending_eig_val = np.abs(eig_val_2D.argsort()[::-1])
+            eig_val_2D                     = eig_val_2D[index_array_descending_eig_val]                                    # Eig-values descending
+            eig_vec_2D                     = eig_vec_2D[:,index_array_descending_eig_val]                                  # Eig-vectors sorted acc. to E-values
             eig_vec_2D_1                   = eig_vec_2D[:,0]
             
             # Derived
-            PHI_2D                         = (np.arctan2( eig_vec_2D_1[1], eig_vec_2D_1[0] ) * 180/np.pi )%360
+            PHI_2D                         = (np.arctan2( eig_vec_2D_1[1].real, eig_vec_2D_1[0].real ) * 180/np.pi )%360
             PHI_err_2D                     = np.arctan( np.sqrt( eig_val_2D[1]/eig_val_2D[0] )) * 180/np.pi
             SNR_HOR_2D                     = (eig_val_2D[0] - eig_val_2D[1]) / eig_val_2D[1]                               # De Meersman et al. (2006)
             POL_HOR_2D                     = 1 - eig_val_2D[1]/eig_val_2D[0]                                               # rectilinearity in horizontal plane (1 for linearised, 0 for circular polarisation). Jurkevics (1988)
@@ -349,21 +368,21 @@ class ppol():
             POL_RZp_3D                     = np.nan
             data_R_3D                      = np.nan*data_R_2D
             data_T_3D                      = np.nan*data_T_2D
-            eig_val_3D                     = np.nan*np.ones(3)                                                            # E-values descending
+            eig_val_3D                     = np.nan*np.ones(3)                                                            # Eig-values descending
             eig_vec_3D                     = np.nan*np.ones(3)                                     
 
 
             ### AMBIGUITY 180°
-            if fix_angles.upper()=='EQ':         # Nothing we can do solving the 180° ambiguity in 2D (this code doesn't make use of first motion information)
+            if self.fix_angles=='EQ':                # Nothing we can do solving the 180° ambiguity in 2D (this code doesn't make use of first motion information)
                 pass
 
 
-            elif fix_angles.upper()=='AMP':
+            elif self.fix_angles=='AMP':
                 data_1_offest = data_1[Xoffset_samples_for_amplitude:]
                 data_2_offest = data_2[Xoffset_samples_for_amplitude:]
                 
-                amp_1         = data_1[np.argmax(np.abs(data_1_offest))]
-                amp_2         = data_2[np.argmax(np.abs(data_2_offest))]
+                amp_1         = data_1_offest[np.argmax(np.abs(data_1_offest))]
+                amp_2         = data_2_offest[np.argmax(np.abs(data_2_offest))]
                 
                 PHI_2D_OLD    = PHI_2D
 
@@ -371,27 +390,29 @@ class ppol():
                 if abs(amp_1)>=abs(amp_2):              # `data_1` more significant than `data_2` 
                     if amp_1>=0:                        # `data_1` positive
                         if PHI_2D>=90 and PHI_2D<180 or PHI_2D>=270 and PHI_2D<360:
-                            PHI_2D = PHI_2D%180
-                        else:
                             PHI_2D = PHI_2D%180 + 180
+                        else:
+                            PHI_2D = PHI_2D%180
                     else:                               # `data_1` negative
                         if PHI_2D>=90 and PHI_2D<180 or PHI_2D>=270 and PHI_2D<360:
-                            PHI_2D = PHI_2D%180 + 180
-                        else:
                             PHI_2D = PHI_2D%180
+                        else:
+                            PHI_2D = PHI_2D%180 + 180
                 else:                                   # `data_2` more significant than `data_1` 
                     if amp_2>=0:                        # `data_2` positive
-                        PHI_2D = PHI_2D%180 + 180
+                        PHI_2D = PHI_2D%180
                     else:                               # `data_2` negative
-                        PHI_2D = PHI_2D%180             
+                        PHI_2D = PHI_2D%180 + 180        
 
                 # correct radial and transverse data
                 data_R_2D, data_T_2D = rotate.rotate_ne_rt(data_1, data_2, PHI_2D)
 
                 # 2-D INC
-                if PHI_2D_OLD != PHI_2D:
-                    INC_2D *= -1
-                INC_2D = INC_2D % 180
+                INC_2D_OLD = INC_2D
+                if amp_Z>=0:
+                    INC_2D = np.abs(INC_2D) % 180
+                else:
+                    INC_2D = -1*np.abs(INC_2D) % 180
 
 
             else:
@@ -406,13 +427,14 @@ class ppol():
             ### 2-D phi, horizontal plane
             covariance_matrix_2D_hori      = covariance_matrix(data_1, data_2, bias=bias)                               # does be default no demeaning internally!
             eig_val_2D, eig_vec_2D         = np.linalg.eig(covariance_matrix_2D_hori)
+            eig_val_2D                     = np.abs(eig_val_2D)                                                         # Veeery mall eig-values may be negative
             index_array_descending_eig_val = eig_val_2D.argsort()[::-1]
-            eig_val_2D                     = eig_val_2D[index_array_descending_eig_val]                                 # E-values descending
-            eig_vec_2D                     = eig_vec_2D[:,index_array_descending_eig_val]                               # E-vectors sorted acc. to E-values
+            eig_val_2D                     = eig_val_2D[index_array_descending_eig_val]                                 # Eig-values descending
+            eig_vec_2D                     = eig_vec_2D[:,index_array_descending_eig_val]                               # Eig-vectors sorted acc. to E-values
             eig_vec_2D_1                   = eig_vec_2D[:,0]
             
             # Derived
-            PHI_2D                         = (np.arctan2( eig_vec_2D_1[1], eig_vec_2D_1[0] ) * 180/np.pi )%360
+            PHI_2D                         = (np.arctan2( eig_vec_2D_1[1].real, eig_vec_2D_1[0].real ) * 180/np.pi ) % 360
             PHI_err_2D                     = np.arctan( np.sqrt( eig_val_2D[1]/eig_val_2D[0] )) * 180/np.pi
             SNR_HOR_2D                     = (eig_val_2D[0] - eig_val_2D[1]) / eig_val_2D[1]                            # De Meersman et al. (2006)
             POL_HOR_2D                     = 1 - eig_val_2D[1]/eig_val_2D[0]                                            # rectilinearity in horizontal plane (1 for linearised, 0 for circular polarisation). Jurkevics (1988)
@@ -421,11 +443,12 @@ class ppol():
 
             ### 2-D phi, radial-vertical plane
             data_R_2D, data_T_2D             = rotate.rotate_ne_rt(data_1, data_2, PHI_2D)
-            covariance_matrix_2D_radZ        = covariance_matrix(data_Z, data_R_2D, bias=bias)
+            covariance_matrix_2D_radZ        = covariance_matrix(data_Z, data_R_2D, bias=bias)                          # does be default no demeaning internally!
             eig_val_2D_radZ, eig_vec_2D_radZ = np.linalg.eig(covariance_matrix_2D_radZ)
+            eig_val_2D_radZ                  = np.abs(eig_val_2D_radZ)                                                  # Veeery mall eig-values may be negative
             index_array_descending_eig_val   = np.argsort( eig_val_2D_radZ )[::-1]
-            eig_val_2D_radZ                  = eig_val_2D_radZ[index_array_descending_eig_val]                          # E-values descending
-            eig_vec_2D_radZ                  = eig_vec_2D_radZ[:,index_array_descending_eig_val]                        # E-vectors sorted acc. to E-values
+            eig_val_2D_radZ                  = eig_val_2D_radZ[index_array_descending_eig_val]                          # Eig-values descending
+            eig_vec_2D_radZ                  = eig_vec_2D_radZ[:,index_array_descending_eig_val]                        # Eig-vectors sorted acc. to E-values
             eig_vec_2D_radZ_1                = eig_vec_2D_radZ[:,0]
 
             # derived
@@ -438,13 +461,14 @@ class ppol():
             ### 3-D
             covariance_matrix_3D             = covariance_matrix(data_1, data_2, data_Z, bias=bias)                     # does be default no demeaning internally!
             eig_val_3D, eig_vec_3D           = np.linalg.eig(covariance_matrix_3D)
+            eig_val_3D                       = np.abs(eig_val_3D)                                                       # Veeery mall eig-values may be negative
             index_array_descending_eig_val   = np.argsort( eig_val_3D )[::-1]
-            eig_val_3D                       = eig_val_3D[index_array_descending_eig_val]                               # E-values descending
-            eig_vec_3D                       = eig_vec_3D[:,index_array_descending_eig_val]                             # E-vectors sorted acc. to E-values
+            eig_val_3D                       = eig_val_3D[index_array_descending_eig_val]                               # Eig-values descending
+            eig_vec_3D                       = eig_vec_3D[:,index_array_descending_eig_val]                             # Eig-vectors sorted acc. to E-values
             eig_vec_3D_1                     = eig_vec_3D[:,0]
 
             # derived
-            PHI_3D                           = (np.arctan2( eig_vec_3D_1[1], eig_vec_3D_1[0] ) * 180/np.pi) % 360
+            PHI_3D                           = (np.arctan2( eig_vec_3D_1[1].real, eig_vec_3D_1[0].real ) * 180/np.pi) % 360
             PHI_err_3D                       = np.arctan( np.sqrt( eig_val_3D[2]/(eig_val_3D[1]+eig_val_3D[0]) )) * 180/np.pi
             SNR_3D                           = abs((eig_val_3D[0] - (eig_val_3D[1] + eig_val_3D[2]))) / (eig_val_3D[1] + eig_val_3D[2])  # De Meersman et al. (2006)        
             POL_3D                           = 1 - ( eig_val_3D[1]+eig_val_3D[2] )/( 2*eig_val_3D[0] )                  # rectilinearity in 3-D. (1 for linearised, 0 for circular polarisation). Jurkevics (1988)
@@ -455,9 +479,10 @@ class ppol():
             data_R_3D, data_T_3D             = rotate.rotate_ne_rt(data_1, data_2, PHI_3D)
             covariance_matrix_3D_radZ        = covariance_matrix(data_Z, data_R_3D, bias=bias)                          # does be default no demeaning internally!
             eig_val_3D_radZ, eig_vec_3D_radZ = np.linalg.eig(covariance_matrix_3D_radZ)
+            eig_val_3D_radZ                  = np.abs(eig_val_3D_radZ)                                                  # Veeery mall eig-values may be negative
             index_array_descending_eig_val   = np.argsort( eig_val_3D_radZ )[::-1]
-            eig_val_3D_radZ                  = eig_val_3D_radZ[index_array_descending_eig_val]                          # E-values descending
-            eig_vec_3D_radZ                  = eig_vec_3D_radZ[:,index_array_descending_eig_val]                        # E-vectors sorted acc. to E-values
+            eig_val_3D_radZ                  = eig_val_3D_radZ[index_array_descending_eig_val]                          # Eig-values descending
+            eig_vec_3D_radZ                  = eig_vec_3D_radZ[:,index_array_descending_eig_val]                        # Eig-vectors sorted acc. to E-values
             eig_vec_3D_radZ_1                = eig_vec_3D_radZ[:,0]
 
             # derived
@@ -468,7 +493,7 @@ class ppol():
 
 
             ### AMBIGUITY 180°
-            if fix_angles.upper()=='EQ':    # However, correct baz must deliver incidence angle>0, therefore can solve ambiguity
+            if self.fix_angles=='EQ':    # However, correct baz must deliver incidence angle>0, therefore can solve ambiguity
                 if INC_2D < 0:
                     PHI_2D               = (PHI_2D+180)%360
                     INC_2D               = abs(INC_2D)
@@ -479,14 +504,14 @@ class ppol():
                     data_R_3D, data_T_3D = rotate_2D(data_R_3D, data_T_3D, 180)
 
 
-            elif fix_angles.upper()=='AMP':
+            elif self.fix_angles=='AMP':
                 data_1_offest = data_1[Xoffset_samples_for_amplitude:]
                 data_2_offest = data_2[Xoffset_samples_for_amplitude:]
                 data_Z_offest = data_Z[Xoffset_samples_for_amplitude:]
                 
-                amp_1         = data_1[np.argmax(np.abs(data_1_offest))]
-                amp_2         = data_2[np.argmax(np.abs(data_2_offest))]
-                amp_Z         = data_Z[np.argmax(np.abs(data_Z_offest))]
+                amp_1         = data_1_offest[np.argmax(np.abs(data_1_offest))]
+                amp_2         = data_2_offest[np.argmax(np.abs(data_2_offest))]
+                amp_Z         = data_Z_offest[np.argmax(np.abs(data_Z_offest))]
                 
                 PHI_2D_OLD    = PHI_2D
                 PHI_3D_OLD    = PHI_3D
@@ -495,51 +520,54 @@ class ppol():
                 if abs(amp_1)>=abs(amp_2):              # `data_1` more significant than `data_2` 
                     if amp_1>=0:                        # `data_1` positive
                         if PHI_2D>=90 and PHI_2D<180 or PHI_2D>=270 and PHI_2D<360:
-                            PHI_2D = PHI_2D%180
-                        else:
                             PHI_2D = PHI_2D%180 + 180
+                        else:
+                            PHI_2D = PHI_2D%180
                     else:                               # `data_1` negative
                         if PHI_2D>=90 and PHI_2D<180 or PHI_2D>=270 and PHI_2D<360:
-                            PHI_2D = PHI_2D%180 + 180
-                        else:
                             PHI_2D = PHI_2D%180
+                        else:
+                            PHI_2D = PHI_2D%180 + 180
                 else:                                   # `data_2` more significant than `data_1` 
                     if amp_2>=0:                        # `data_2` positive
-                        PHI_2D = PHI_2D%180 + 180
+                        PHI_2D = PHI_2D%180
                     else:                               # `data_2` negative
-                        PHI_2D = PHI_2D%180             
+                        PHI_2D = PHI_2D%180 + 180                  
     
                 # 3-D PHI
                 if abs(amp_1)>=abs(amp_2):              # `data_1` more significant than `data_2` 
                     if amp_1>=0:                        # `data_1` positive
                         if PHI_3D>=90 and PHI_3D<180 or PHI_3D>=270 and PHI_3D<360:
-                            PHI_3D = PHI_3D%180
-                        else:
                             PHI_3D = PHI_3D%180 + 180
+                        else:
+                            PHI_3D = PHI_3D%180
                     else:                               # `data_1` negative
                         if PHI_3D>=90 and PHI_3D<180 or PHI_3D>=270 and PHI_3D<360:
-                            PHI_3D = PHI_3D%180 + 180
-                        else:
                             PHI_3D = PHI_3D%180
+                        else:
+                            PHI_3D = PHI_3D%180 + 180
                 else:                                   # `data_2` more significant than `data_1` 
                     if amp_2>=0:                        # `data_2` positive
-                        PHI_3D = PHI_3D%180 + 180
+                        PHI_3D = PHI_3D%180
                     else:                               # `data_2` negative
-                        PHI_3D = PHI_3D%180   
+                        PHI_3D = PHI_3D%180 + 180        
 
                 # correct radial and transverse data
                 data_R_2D, data_T_2D = rotate.rotate_ne_rt(data_1, data_2, PHI_2D)
                 data_R_3D, data_T_3D = rotate.rotate_ne_rt(data_1, data_2, PHI_3D)
 
                 # 2-D INC
-                if PHI_2D_OLD != PHI_2D:
-                    INC_2D *= -1
-                INC_2D = INC_2D % 180
+                INC_2D_OLD = INC_2D
+                if amp_Z>=0:
+                    INC_2D = np.abs(INC_2D) % 180
+                else:
+                    INC_2D = -1*np.abs(INC_2D) % 180
 
                 # 3-D INC
-                if PHI_3D_OLD != PHI_3D:
-                    INC_3D *= -1
-                INC_3D = INC_3D % 180
+                if amp_Z>=0:
+                    INC_3D = np.abs(INC_3D) % 180
+                else:
+                    INC_3D = -1*np.abs(INC_3D) % 180
 
 
             else:
@@ -552,8 +580,8 @@ class ppol():
                   INC_2D,     INC_err_2D, INC_3D,     INC_err_3D, \
                   SNR_HOR_2D, SNR_3D,     SNR_RZp_2D, SNR_RZp_3D, \
                   POL_HOR_2D, POL_3D,     POL_RZp_2D, POL_RZp_3D, \
-                  data_R_2D,  data_T_2D,  data_R_3D,  data_T_3D,  \
-                  eig_vec_2D, eig_val_2D, eig_vec_3D, eig_val_3D
+                  eig_vec_2D, eig_val_2D, eig_vec_3D, eig_val_3D, \
+                  data_R_2D,  data_T_2D,  data_R_3D,  data_T_3D
 
 
 
@@ -589,14 +617,17 @@ class ppol():
         BAZ_err_2D = self.results[1]
         INC_2D     = self.results[4]
         INC_err_2D = self.results[5]
-        data_R     = self.results[16]   # comp_R_2D
-        eigvecs    = self.results[22]   # eig_vec_3D
+        eigvecs    = self.results[18]   # eig_vec_3D
+        data_R     = self.results[20]   # comp_R_2D
 
 
         ### PLOT WAVEFORMS
         # Figure instance
         fig = plt.figure(figsize=(12,8))
-        fig.canvas.set_window_title('Ppol plot individual measurement')
+        if title:
+            fig.canvas.set_window_title('Ppol plot individual measurement: %s' % title)
+        else:
+            fig.canvas.set_window_title('Ppol plot individual measurement')
         fig.suptitle(title, fontsize=11)
         gs  = fig.add_gridspec(2, 3)
 
@@ -786,14 +817,14 @@ class ppol():
             plt.savefig(outfile)
         if show:
             plt.show()
-            plt.close()
+        plt.close()
     def display(self, tag='', print_3D=True):
 
         """
         Print the results of `calc`.
         """
 
-        print(self.__str__(tag=tag, print_3D=print_3D))        
+        print(self.__str__(tag=tag, print_3D=print_3D)) 
 
 
 #####  _ _ N A M E _ _ = = " _ _ M A I N _ _ "  #####

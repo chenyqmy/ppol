@@ -134,10 +134,7 @@ def read_config(config_file):
 
     print()
     print(u'Reading config file:')
-    print(config_file)
-
-
-
+    print(os.path.abspath(config_file))
 
 
     try:
@@ -158,7 +155,8 @@ def read_config(config_file):
             params = yaml.load(yamlfile, Loader=loader)
 
     except FileNotFoundError:
-        print(u'ERROR: read_config: Config file not found.')
+        print()
+        print(u'ERROR: read_config: config file not found.')
         sys.exit()
 
     return params
@@ -217,6 +215,7 @@ def headercheck_random(mother_dir=None, pattern='*', sample_size=30, level='norm
 
 
     Parameters:
+
         mother_dir  (str): Mother directory of of where your files are located.
                            If no mother_dir, then read config. ...
         pattern     (str): File name pattern. This will be used in conunction with `mother_dir` to find all files.
@@ -423,7 +422,27 @@ def _station_orientation_plot(parameters, outfile=None, show=True):
     if show:        
         plt.show()
     plt.close()
-def quick_plot(*y, x=None, data_labels=(), lw=1.5, win_title='', title='', xlabel='Data points', ylabel='Amplitude', x_invert=False, y_invert=False, xlim=None, ylim=None, verts=None, horis=None, legend_loc='best', axis=False, outfile=None, show=True):
+def quick_plot(*y, 
+    x           = None, 
+    data_labels = (), 
+    lw          = 1.5, 
+    win_title   = '', 
+    title       = '', 
+    xlabel      = 'Data points', 
+    ylabel      = 'Amplitude',
+    xscale      = None,
+    yscale      = None,
+    xinvert     = False, 
+    yinvert     = False, 
+    xlim        = None, 
+    ylim        = None, 
+    verts       = None, 
+    horis       = None, 
+    legend_loc  = 'best',
+    axis        = False, 
+    outfile     = None, 
+    show        = True, 
+    keep_open   = False):
 
     """
     This function allows for some convenient, quick 2-D plotting.
@@ -435,8 +454,8 @@ def quick_plot(*y, x=None, data_labels=(), lw=1.5, win_title='', title='', xlabe
     be displayed as '%d/%m %H:%M:%S', which is harcoded.
 
 
-    PARAMETERS:
-    -----------
+    PARAMETERS
+    ----------
 
     `y` : - y-data to be plotted, as many as you like
           - if your data are `Trace` object(s), it is plotted
@@ -482,8 +501,8 @@ def quick_plot(*y, x=None, data_labels=(), lw=1.5, win_title='', title='', xlabe
                  - if False, matplotlib figure instance of is returned so it can be further used
                  - no matter the status of `show`, if an `outfile` is specified a plot will be saved
 
-    NOTES:
-    ------
+    NOTES
+    -----
       - Matplotlib internally uses matplotlib times, always.
         (example: 733643.01392361, type=numpy.float64)
 
@@ -517,10 +536,15 @@ def quick_plot(*y, x=None, data_labels=(), lw=1.5, win_title='', title='', xlabe
     ax.set_xlabel(xlabel, fontsize=11)
     ax.set_ylabel(ylabel, fontsize=11)
     ax.grid(ls='-.', lw=0.5)
-    if y_invert:
-        ax.invert_yaxis()
-    if x_invert:
+    if xscale:
+        ax.set_xscale(xscale)
+    if yscale:
+        ax.set_xscale(yscale)
+
+    if xinvert:
         ax.invert_xaxis()
+    if yinvert:
+        ax.invert_yaxis()
 
 
 
@@ -607,14 +631,11 @@ def quick_plot(*y, x=None, data_labels=(), lw=1.5, win_title='', title='', xlabe
                 y_maxs.append(line_max)
             except ValueError:
                 continue
-
-        y_min = min(y_mins, default=None)
-        y_max = max(y_maxs, default=None)
-        if y_min is not None and y_max is not None:
-            ylim = [y_min-0.025*np.abs(y_max-y_min), y_max+0.025*np.abs(y_max-y_min)] # give 2.5% margin that works both for pos. & neg. values 
-            ax.set_ylim( ylim )     
-        else:
-            print(u'WARNING: quick_plot: specified `xlim` outside data boundaries.')
+    
+        y_min = min([y for y in y_mins if y is not None and not np.isnan(y)])
+        y_max = max([y for y in y_maxs if y is not None and not np.isnan(y)])
+        ylim = [y_min-0.025*np.abs(y_max-y_min), y_max+0.025*np.abs(y_max-y_min)] # give 2.5% margin that works both for pos. & neg. values 
+        ax.set_ylim( ylim )     
     xlim    = ax.get_xlim()
     ylim    = ax.get_ylim()
 
@@ -670,6 +691,8 @@ def quick_plot(*y, x=None, data_labels=(), lw=1.5, win_title='', title='', xlabe
             for hline in hori:
                 ax.plot( xlim, [hline, hline], lw=1, color=colours[colour_index])
 
+
+
     ### Saving & showing ..
     ax.legend(loc=legend_loc)
     if axis:
@@ -680,11 +703,11 @@ def quick_plot(*y, x=None, data_labels=(), lw=1.5, win_title='', title='', xlabe
     if outfile:
         plt.savefig(outfile)
 
-    if show:        
+    if show:
         plt.show()
-    
-    plt.close()
-    
+
+    if not keep_open:
+        plt.close()
 
 
 #####  _ _ N A M E _ _ = = " _ _ M A I N _ _ "  #####

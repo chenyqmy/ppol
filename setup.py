@@ -16,7 +16,7 @@ def find_version(*paths):
 setup(
     name             = 'ppol',
     version          = find_version('ppol', '__init__.py'),
-    keywords         = ["P-wave polarization", "Obspy", "seismology", "geophysics"],
+    keywords         = ["P-wave polarization", "seismometer orientation", "Obspy", "seismology", "geophysics", "seismic anisotropy"],
     description      = 'Calculate P-wave polarizations on earthquake data, using Python & Obspy',
     author           = 'John-Robert Scholz',
     maintainer       = 'John-Robert Scholz',
@@ -25,9 +25,12 @@ setup(
                        'License :: OSI Approved :: MIT License',
                        'Programming Language :: Python :: 3.6',
                        'Programming Language :: Python :: 3.7'],
-    #install_requires = [],
     python_requires  =  '>=3.6',
+    install_requires = [],
     packages         = ['ppol'],
     scripts          = [os.path.join('Scripts',file) for file in os.listdir('Scripts/')],
-    url              = 'https://gitlab.com/johnrobertscholz/ppol'
+    project_urls={  # Optional
+        'Source': 'https://gitlab.com/johnrobertscholz/ppol',
+        'Documentation' : 'https://ppol.readthedocs.io/en/latest/'
+        'Bug report': 'https://gitlab.com/johnrobertscholz/ppol/-/issues'},
     )
