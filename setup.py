@@ -31,6 +31,6 @@ setup(
     scripts          = [os.path.join('Scripts',file) for file in os.listdir('Scripts/')],
     project_urls={  # Optional
         'Source': 'https://gitlab.com/johnrobertscholz/ppol',
-        'Documentation' : 'https://ppol.readthedocs.io/en/latest/'
+        'Documentation' : 'https://ppol.readthedocs.io/en/latest/',
         'Bug report': 'https://gitlab.com/johnrobertscholz/ppol/-/issues'},
     )
