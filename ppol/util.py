@@ -52,6 +52,10 @@ from obspy.signal import rotate
 from obspy.core.event import Catalog
 
 
+#####  ppol package imports  #####
+from ppol.math import fit_function1
+
+
 # Convenient helpers
 def sec2hms(seconds, digits=0):
 
