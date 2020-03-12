@@ -53,7 +53,7 @@ from obspy.core.event import Catalog
 
 
 #####  ppol package imports  #####
-from ppol.math import fit_function1
+from ppol.math import fit_function1, split_into_connecting_parts
 
 
 # Convenient helpers
