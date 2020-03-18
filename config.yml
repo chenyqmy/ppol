@@ -1,11 +1,11 @@
 general:
     waveform_data:                                            # MUST CONTAIN 2 or 3 ORTHOGONAL COMPONENT DATA IN DESIRED UNIT (e.g. DISPLACEMENT)
-      data_top_dir: 'Example/data/*/processed'                # retrieves als files containing `file_pattern`, also in sub-folders
+      data_top_dir: 'Example/data/'                           # retrieves als files containing `file_pattern`, also in sub-folders
       file_pattern: '*'                                       # all files matching files will be attempted to be read as seismological files. Wildcards allowed.
     station:
       network_ID: 'YV'                                        # will be used to verify against header information, so your data must be 'clean'. Don't use wildcards.
       station_ID: 'RR29'                                      # will be used to verify against header information, so your data must be 'clean'. Don't use wildcards.
-      channel_ID: ''                                          # will be used to verify against header information, so your data must be 'clean'. Don't use wildcards.
+      channel_ID: '00'                                        # will be used to verify against header information, so your data must be 'clean'. Don't use wildcards.
       latitude:   -24.9657                                     
       longitude:   51.7488                                     
     components:
