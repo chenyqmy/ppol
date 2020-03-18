@@ -17,9 +17,9 @@ general:
     save_individual_ppol_plots: False                         # `True` increases computation costs significantly (>times ~100), however, if even, this must only be run once
 
 
-phase:                                                        # all phases will be processed (if theoretically they appear for station / event / v_model)
+phase:
     v_model:    'iasp91'                                      # https://docs.obspy.org/packages/obspy.taup.html
-    phase_list: ['P','p','PKP','PKIKP','Pdiff','Pn','Pg']   
+    phase_list: ['P','p','PKP','PKIKP','Pdiff','Pn','Pg']     # all phases will be processed (if theoretically they appear for station / event / v_model)
 
 
 pre_processing:                                               # applied in that order, before filtering & trimming to Ppol-window (depending on `presets` and `offsets`). Will not be applied if no filtering is wished.
@@ -32,7 +32,7 @@ pre_processing:                                               # applied in that 
 
 measurement:
   filters:                                                    # `options` are passed as dictionary to Obspy's filter function, chose `type` accordingly. Discriptive `string` (whatever you like) use less than 20 characters
-     num0:
+     num0:                                                    # you can add / delete filters as you wish. Note that at least one filter is needed, and if it's just a "no-filter"
        type:    False                                         # to such "no-filter", the pre-processing steps are not applied
        options:
        string: 'No Filter'
