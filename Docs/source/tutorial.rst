@@ -104,55 +104,48 @@ you would like (e.g. change `conditions`, `culling`, `sigmas` and/or `keep`).
 
 Now that you may have done that (if you wanted), simply re-**eval**\ualate the already made measurements by running::
 
-    ppol eval absolute_path/to/config_file.yml absolute_path/to/results_all.txt
+    ppol eval absolute_path/to/config_file.yml -r absolute_path/to/results_all.txt
 
 Sweet, you just re-calculated the whole station statistics in a few seconds!
 
-The *\*results_all.txt* remained the very same, however, the 
+The *\*results_all.txt* remained the very same (with the exception that the statistic results are appended at the end as commented lines), the 
 *\*results_retained.txt* and *\*results_retained.pdf* files have been updated!
-Play around with the `statistics` settings as long as until you are satisfied with what you get!
+Play around with the `statistics` settings  until you are satisfied with what you get!
 Once you have decided that's it, congratulations, you have found your final station orientations
 – time for the next station!
 
 
-**NOTE I:**
+**NOTE:**
     Each time you run ``ppol main ..``, all measurements are performed according to your
     specified options in the `config.yml`, and then ``ppol eval ..`` is internally once 
     called to produce the statistics.
 
-**NOTE II:**
     Each time you run ``ppol eval ..`` on a specific *\*results_all.txt*, the resultant
     statistics output is appended to the file you run it on.
     That means so you can compare different ``ppol eval ..`` runs (`statistics`) with each other
     – even after a long time.Nice!
 
-**NOTE III:**
     Each time you run ``ppol eval ..`` on a specific *\*results_all.txt*, ONLY the **last**
     ``ppol eval ..`` run (`statistics`) is appended to *\*results_retained.txt*, so in one view you can see what these
     retained measurements delivered as station orientations. Nice!
 
-**NOTE IV:**
     When you run ``ppol eval ..``, only the `statistics` block is read from the `config.yml`, meaning
     changes in all other blocks will have no effect as they would require to re-do all measurements, which you can
     do of course by re-running ``ppol main ..``.
 
-**NOTE V:**
     When running ``ppol ..`` via terminal command, 
     it doesn't matter if you put the file names into quotation marks or not, 
     they are understood as Python strings anyway. ;)
 
-**NOTE VI:**
     You can only run ``ppol main ..`` or ``ppol eval ..`` via terminal command,
     for access to other parts of the toolbox you must enter your Python
     interpreter and import the respective modules (see :ref:`boni`).
 
-**NOTE VII:**
     You can access ppol's help function from terminal via
     ``ppol --help`` (or equally via ``ppol -h``).
 
-**NOTE VIII:**
     Please do not rename the file endings of the output txt files (*\*.txt*), i.e., only rename the *station* bit of these files if you must. 
-    This is because the file endings (*_all.txt* & *_retained.txt*) are hardcoded in the ``ppol`` package and are needed to create
+    This is because the file endings (*_all.txt* & *_retained.txt*) are hard-coded in the ``ppol`` package and are needed to create
     the correct outputs.
 
 
