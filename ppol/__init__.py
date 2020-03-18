@@ -46,14 +46,6 @@ The code is based on the following, peer-reviewed paper. If you find ``ppol`` us
     Geophysical Journal International 208, no. 3 (2017): 1277–1289. https://doi.org/10.1093/gji/ggw426.
 
 
-Also, if you acknowledge that people have done work before people have done work, please, too, consider citing:
-
-    Fontaine, Fabrice R., Guilhem Barruol, Brian L. N. Kennett, Goetz H. R. Bokelmann, and Dominique Reymond. 
-    "Upper Mantle Anisotropy beneath Australia and Tahiti from P Wave Polarization: 
-    Implications for Real-Time Earthquake Location." 
-    Journal of Geophysical Research 114, no. B3 (March 20, 2009). https://doi.org/10.1029/2008JB005709.
-
-
 .. _ObsPy: https://github.com/obspy/obspy/wiki
 """
 

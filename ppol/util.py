@@ -298,7 +298,7 @@ class _Arrow3D(FancyArrowPatch):
         xs, ys, zs = proj3d.proj_transform(xs3d, ys3d, zs3d, renderer.M)
         self.set_positions((xs[0],ys[0]),(xs[1],ys[1]))
         FancyArrowPatch.draw(self, renderer)
-def _station_orientation_plot(parameters, outfile=None, show=True):
+def _station_orientation_plot(parameters, station='', outfile=None, show=True):
 
     """
     Helper function to create the station orientation plots
@@ -310,7 +310,7 @@ def _station_orientation_plot(parameters, outfile=None, show=True):
 
     # Figure instance
     fig, axes = plt.subplots(figsize=(12,8), nrows=2, ncols=2)
-    fig.suptitle('Ppol results', fontsize=15)
+    fig.suptitle("Ppol results '%s'" % station, fontsize=15)
 
     # Helper function
     def _plot_axis_station_orientation(ax, x_data, y_data, y_sigmas, average, average_err, fits, fits_err, title, n, N_comp):
@@ -358,16 +358,16 @@ def _station_orientation_plot(parameters, outfile=None, show=True):
         ax.plot([0,360], [fits[0], fits[0]], ls='-', c='orange',   label=r'%s=(%5.1f$\pm$%4.1f)$^{\circ}$, n=%s' % ('Ppol-fit: A1', fits[0], fits_err[0], n))
 
 
-        # plot individual measurements + their errors 
+        ## plot individual measurements + their errors 
         ax.errorbar(x_data, y_data, yerr=y_sigmas, fmt='ko', ls='', markersize=2, elinewidth=1, capsize=2, label='Individual Measurements')
         if np.any(y_data+y_sigmas>360):     # making sure error above 360° are continued at 0°
             ax.errorbar(x_data, y_data-360, yerr=y_sigmas, fmt='ko', ls='', markersize=2, elinewidth=1, capsize=2, label=None)
             ax.set_ylim(0,360)
-        if np.any(y_data-y_sigmas<0):     # making sure error below 0° are from 360° downwards
+        if np.any(y_data-y_sigmas<0):       # making sure error below 0° are from 360° downwards
             ax.errorbar(x_data, y_data+360, yerr=y_sigmas, fmt='ko', ls='', markersize=2, elinewidth=1, capsize=2, label=None)
             ax.set_ylim(0,360)
-
-
+        
+        
         # ppol fit function - making sure that above 360° and below 0° plots are correct
         for n, array in enumerate(split_into_connecting_parts(index_correct)):
             if n==0:
@@ -380,7 +380,7 @@ def _station_orientation_plot(parameters, outfile=None, show=True):
 
         # order legend
         handles, labels = ax.get_legend_handles_labels()
-        labels, handles = zip(*sorted(zip(labels, handles), key=lambda t: t[0]))
+        #labels, handles = zip(*sorted(zip(labels, handles), key=lambda t: t[0]))
         ax.legend(handles, labels, loc='upper right', prop={'size':6})
     
         return ax
@@ -712,6 +712,7 @@ def quick_plot(*y,
 
     if not keep_open:
         plt.close()
+
 
 #####  _ _ N A M E _ _ = = " _ _ M A I N _ _ "  #####
 if __name__ == "__main__":

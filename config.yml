@@ -5,10 +5,9 @@ general:
     station:
       network_ID: 'YV'                                        # will be used to verify against header information, so your data must be 'clean'. Don't use wildcards.
       station_ID: 'RR29'                                      # will be used to verify against header information, so your data must be 'clean'. Don't use wildcards.
-      channel_ID: '00'                                        # will be used to verify against header information, so your data must be 'clean'. Don't use wildcards.
+      channel_ID: ''                                          # will be used to verify against header information, so your data must be 'clean'. Don't use wildcards.
       latitude:   -24.9657                                     
       longitude:   51.7488                                     
-      elevation:   -4829.0                                    # in meter (positive for upwards)
     components:
       N_comp: 'BH1'                                           # Obligatory: specify component code for component oriented 90° counter clock-wise to `E_comp'. Wildcards allowed.
       E_comp: 'B?2'                                           # Obligatory: specify component code for component oriented 90° clock-wise to `N_comp'. Wildcards allowed.
@@ -19,8 +18,8 @@ general:
 
 
 phase:                                                        # all phases will be processed (if theoretically they appear for station / event / v_model)
-    v_model:    'iasp91'
-    phase_list: ['P','p', 'PKP','PKIKP','Pdiff', 'Pn', 'Pg']   
+    v_model:    'iasp91'                                      # https://docs.obspy.org/packages/obspy.taup.html
+    phase_list: ['P','p','PKP','PKIKP','Pdiff','Pn','Pg']   
 
 
 pre_processing:                                               # applied in that order, before filtering & trimming to Ppol-window (depending on `presets` and `offsets`). Will not be applied if no filtering is wished.
@@ -32,9 +31,9 @@ pre_processing:                                               # applied in that 
       
 
 measurement:
-  filters:                                                    # `options` are passed as dictionary to Obspy's filter function, chose `type` accordingly. Discriptive `string` use less than 20 characters
+  filters:                                                    # `options` are passed as dictionary to Obspy's filter function, chose `type` accordingly. Discriptive `string` (whatever you like) use less than 20 characters
      num0:
-       type:    False                                         # to such (no-)filter, the pre-processing steps are not applied
+       type:    False                                         # to such "no-filter", the pre-processing steps are not applied
        options:
        string: 'No Filter'
      num1:
@@ -94,22 +93,22 @@ measurement:
        options: {'freqmin':0.13, 'freqmax':0.20, 'corners':3, 'zerophase':True}
        string: '0.13-0.20Hz'
 
-  presets: [15]         # provide as list, each combination will be run
-  offsets: [30,40]       # provide as list, each combination will be run
+  presets: [15]               # start time of Ppol analysis window (in seconds before calculated phase arrival). Provide as list. All preset / offset combinations will be run!
+  offsets: [30,40]            # end time of Ppol analysis window (in seconds after calculated phase arrival). Provide as list. All preset / offset combinations will be run!
 
 
-statistics:        # will only be used to add statistics at end and therewith create station orientation plot
-  conditions:
-    INC_2D:  '<85'
+statistics:                   # will only be used to calculate statistics and thus averaged / fitted station orientations
+  conditions:                 # here you can add any column you'd like from the results txtfile (use exact column name). Multiple entries are logically processed with 'AND'
+    INC_2D:  '<85'            # need the operator always in front
     INC_3D:  '<85'
     SNR_HOR_2D: '>=20'
-    FILTER: '!="No Filter"'
+    FILTER: '!="No Filter"'   # exclude filter of specific filter string (that you chose above at your own discretion). For such text conditions you need the double quoation marks as demonstrated.
     POL_HOR_2D: '>=0.9'
-    POL_RZp_2D: '>=0.9'
+    POL_RZ_2D: '>=0.9'
     POL_3D:  '>=0.9'
     BAZ_ERR_2D: '<=20'
-  culling: True
-  sigmas:
-    mean:  2
-    median: 2
+  sigmas:                     # define how many standard deviations you like your final orientations to be given with. 
+    mean:  2                  
+    median: 2                 # For the median, standard deviation is expressed as 'scaled median absolute deviation' (SMAD)
     ppol_fit: 2
+  culling: True               # If `True`, means / fits + sigmas are re-calcualted based only on measurements fitting within the first calculated means / fits + sigmas
