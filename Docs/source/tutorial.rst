@@ -20,10 +20,11 @@ Data preparation
 Your waveform data should all comply with the following conditions:
 
 * all files in question must be located within one **top directory** (how sub-directories are organised is not important)
-* all files in question must follow a consistent file naming (not specific to a station, but overall consistent)
+* all files in question must follow a consistent file naming (not need to have station specified, but overall consistent)
 * all files in question must be readable as seismological files (e.g. MSEED, SAC, ...)
 * all files in question must be 'clean' (i.e., each file must contain its correct header information)
-* all files in question may be corrected to **displacement** (recommended but not necessary)
+* all files in question must be span an orthogonal space (i.e. two horizontals and one vertical)
+* all files in question may be corrected to physical units (not necessary though, depending on instrument response)
 
 What do I mean with '*all files in question ..*'? 
 I mean, not all files in the top directory have to be seismological files
@@ -58,8 +59,8 @@ For a detailed parameter disucssion, see :ref:`config_file`.
 
 
 
-**Code execution**
-^^^^^^^^^^^^^^^^^^
+Code execution
+^^^^^^^^^^^^^^
 
 In general, there are two ways to run ``ppol``. Either via:
 
@@ -86,23 +87,23 @@ This `main` mode created three different files:
 * *\*results_retained.txt* (containing RETAINED measurements only)
 * *\*results_retained.pdf* (showing the station orientation based on the retained measurements)
 
-Go ahead, look at these files! 
+Go ahead, look at these files! If you are lucky your work is already done. :)
 
 \...
 
-Now that you've looked at these files, you may realise you would like to exclude certain measurements
-from the final statistics to improve your station orientations
-(which means to exclude certain measurements from the *\*results_retained.txt* and *\*results_retained.pdf* files).
+If you are less lucky (e.g. your data seem to call for a more careful analysis), you may want to include / exclude certain measurements
+for the final statistics (means, fits, errors) to improve your calculation of station orientation.
 
 Lucky you, no problem!
 You must not re-calculate all individual ppol measurement via ``ppol_main``, 
 it is enough to just go back to your `config.yml` and change the options in the `statistics` block to what 
-you would like (e.g. change `conditions`, `culling`, `sigmas` and/or `keep`). 
+you would like (e.g. change `conditions`, `culling`, and/or `sigmas`). Note that in the conditions block you can
+add any column from *\*results_all.txt* file.
 
 \...
 
 
-Now that you may have done that (if you wanted), simply re-**eval**\ualate the already made measurements by running::
+Now that you may have done that, simply re-**eval**\ualate the already made measurements by running::
 
     ppol eval absolute_path/to/config_file.yml -r absolute_path/to/results_all.txt
 
@@ -111,7 +112,7 @@ Sweet, you just re-calculated the whole station statistics in a few seconds!
 The *\*results_all.txt* remained the very same (with the exception that the statistic results are appended at the end as commented lines), the 
 *\*results_retained.txt* and *\*results_retained.pdf* files have been updated!
 Play around with the `statistics` settings  until you are satisfied with what you get!
-Once you have decided that's it, congratulations, you have found your final station orientations
+Once you have decided that's it, congratulations, you have found your final station orientation
 – time for the next station!
 
 
@@ -121,9 +122,9 @@ Once you have decided that's it, congratulations, you have found your final stat
     called to produce the statistics.
 
     Each time you run ``ppol eval ..`` on a specific *\*results_all.txt*, the resultant
-    statistics output is appended to the file you run it on.
+    statistics output is appended to this file.
     That means so you can compare different ``ppol eval ..`` runs (`statistics`) with each other
-    – even after a long time.Nice!
+    – even after a long time. Nice!
 
     Each time you run ``ppol eval ..`` on a specific *\*results_all.txt*, ONLY the **last**
     ``ppol eval ..`` run (`statistics`) is appended to *\*results_retained.txt*, so in one view you can see what these
@@ -142,7 +143,7 @@ Once you have decided that's it, congratulations, you have found your final stat
     interpreter and import the respective modules (see :ref:`boni`).
 
     You can access ppol's help function from terminal via
-    ``ppol --help`` (or equally via ``ppol -h``).
+    ``ppol --help`` (or equally ``ppol -h``).
 
     Please do not rename the file endings of the output txt files (*\*.txt*), i.e., only rename the *station* bit of these files if you must. 
     This is because the file endings (*_all.txt* & *_retained.txt*) are hard-coded in the ``ppol`` package and are needed to create
@@ -152,7 +153,7 @@ Once you have decided that's it, congratulations, you have found your final stat
 Via Python interpreter
 ~~~~~~~~~~~~~~~~~~~~~~
 
-Open your Python interpreter (correct environment, see :ref:`installation`) and do::
+Open your Python interpreter from the correct environment (see :ref:`installation`) and do::
 
 
     from ppol.run import ppol_main
