@@ -154,15 +154,15 @@ def ppol_main(config_file):
     print()
     print(u'Running Analysis:')
 
-    for l, event in enumerate(catalog):
+    for event in catalog:
 
         # event parameter
-        event_time    = catalog[l].preferred_origin().time              or catalog.events[l].origins[0].time 
-        event_lat     = catalog[l].preferred_origin().latitude          or catalog.events[l].origins[0].latitude
-        event_lon     = catalog[l].preferred_origin().longitude         or catalog.events[l].origins[0].longitude
-        event_dep     = catalog[l].preferred_origin().depth/1000.       or catalog.events[l].origins[0].depth/1000.     # in km
-        event_mag     = catalog[l].preferred_magnitude().mag            or catalog[l].magnitudes[0].mag           
-        event_magtype = catalog[l].preferred_magnitude().magnitude_type or catalog[l].magnitudes[0].magnitude_type
+        event_time    = event.preferred_origin().time              or event.origins[0].time 
+        event_lat     = event.preferred_origin().latitude          or event.origins[0].latitude
+        event_lon     = event.preferred_origin().longitude         or event.origins[0].longitude
+        event_dep     = event.preferred_origin().depth/1000.       or event.origins[0].depth/1000.     # in km
+        event_mag     = event.preferred_magnitude().mag            or event.magnitudes[0].mag           
+        event_magtype = event.preferred_magnitude().magnitude_type or event.magnitudes[0].magnitude_type
         event_dist_m, AZ_stat2event, AZ_event2stat = gps2dist_azimuth(station_lat, station_lon, event_lat, event_lon, a=6378137.0, f=0.0033528106647474805)
         event_dist_epic                            = kilometer2degrees(event_dist_m/1000., radius=6371)                 # in degree
         event_dist_km = event_dist_m/1000.
@@ -179,7 +179,7 @@ def ppol_main(config_file):
 
             phase_name      = arrival.name
             if phase_name in phase_used:    
-                # for one v_model / event pair, there are sometimes more than one of the very same phase! (differing for P-phases usually just a couple of seconds in travel time). Exclude such cases to avoid multiple measuemrents.
+                # for one v_model / event pair, there are sometimes more than one of the very same phase! (differing for P-phases usually just a couple of seconds in travel time). Exclude such cases to avoid multiple measurements.
                 continue
             phase_INCth     = arrival.incident_angle  
             phase_TT        = arrival.time
