@@ -153,7 +153,7 @@ def ppol_main(config_file):
     line_formatter  = u'%5d  %11s  %9.4f  %9.4f  %15s  %9.4f  %9.4f  %9.1f  %7.1f  %7.1f  %7.1f  %7.1f  %7s  %7.1f  %7.1f  %15s  %-20s  %6.1f  %6.1f  %6.1f  %6.1f  %10.1f  %6.1f  %6.1f  %10.1f  %6.1f  %10.1f  %6.1f  %10.1f  %11.1f  %11.1f  %10.1f  %10.1f  %10.3f  %6.3f  %9.3f  %9.3f'
     print()
     print(u'Running Analysis:')
-
+    i = 0
     for event in catalog:
 
         # event parameter
@@ -179,7 +179,8 @@ def ppol_main(config_file):
 
             phase_name      = arrival.name
             if phase_name in phase_used:    
-                # for one v_model / event pair, there are sometimes more than one of the very same phase! (differing for P-phases usually just a couple of seconds in travel time). Exclude such cases to avoid multiple measurements.
+                # for one v_model / event pair, there are sometimes more than one of the very same phase! (differing for P-phases usually 
+                # just a couple of seconds in travel time). Exclude such cases to avoid multiple measurements.
                 continue
             phase_INCth     = arrival.incident_angle  
             phase_TT        = arrival.time
@@ -390,7 +391,7 @@ def ppol_eval(config_file, ppol_results_file_all):
                 if results_new.loc[:,condition].isna().all(axis=0): # if column consists only of nan values, e.g. when not using Z-component for POL_3D
                     continue
             except KeyError:
-                print(u"WARNING: condition '%s' not found in measurements file. Check spelling." % condition)
+                print(u"WARNING: column '%s' not found in measurements file. Check spelling in config condition block." % condition)
                 continue
             
             conditions_apply.append( condition + conditions[condition] )
@@ -642,13 +643,17 @@ def ppol_eval(config_file, ppol_results_file_all):
     ### OUTPUT TO SHELL
     print()
     print(u'CALCULATED STATISTIC AND ADDED SUMMARY TO RESULTS FILE. HERE (SOME OF) THE RETAINED MEASUREMENTS:')
-    with pd.option_context("display.max_rows", 200):
+    with pd.option_context("display.max_rows", 30):
         # implement that one the chosen condition columns will be displayed
         if len(conditions.keys()) != 0 :
-            columns = ['#USED', 'EVE_TIME','EVE_MAG','EVE_BAZ']
-            for key in conditions.keys():
-                if key.upper() not in columns:
-                    columns += [key.upper()]
+            columns = ['#USED', 'EVE_TIME', 'EVE_MAG', 'EVE_BAZ', 'BAZ_2D', 'ORI_2D']
+            for condition in conditions.keys():
+                try:
+                    results_new.loc[:,condition]
+                    if condition.upper() not in columns:
+                        columns += [condition.upper()]
+                except:
+                    pass
         else:
             columns = ['#USED', 'EVE_TIME','EVE_MAG', 'EVE_BAZ', 'BAZ_2D', 'ORI_2D', 'BAZ_ERR_2D', 'BAZ_3D', 'ORI_3D', 'BAZ_ERR_3D', 'INC_2D', 'INC_3D', 'SNR_HOR_2D', 'POL_HOR_2D']
         print( results_new.loc[:,columns] )

@@ -94,7 +94,7 @@ measurement:
        string: '0.13-0.20Hz'
 
   presets: [15]               # start time of Ppol analysis window (in seconds before calculated phase arrival). Provide as list. All preset / offset combinations will be run!
-  offsets: [30,40]            # end time of Ppol analysis window (in seconds after calculated phase arrival). Provide as list. All preset / offset combinations will be run!
+  offsets: [30]               # end time of Ppol analysis window (in seconds after calculated phase arrival). Provide as list. All preset / offset combinations will be run!
 
 
 statistics:                   # will only be used to calculate statistics and thus averaged / fitted station orientations
