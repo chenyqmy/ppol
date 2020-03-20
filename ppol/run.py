@@ -238,17 +238,27 @@ def ppol_main(config_file):
                             stream_ppol_filt.filter(filter_type, **filter_options)
                         stream_ppol_filt.trim(starttime=start_ppol_window, endtime=end_ppol_window)             # all traces important to have same start time & number of samples! 
 
+                        # It could happen that a hyrdophone (or other) channel was in 'stream_ppol' but one of ZNE is missing. Then try block will fail.
                         if not Z_comp or Z_comp.lower()=='none':
                             Z_trace = Trace(np.array([]))
                         else:
-                            Z_trace = stream_ppol_filt.select(channel=Z_comp)[0]
-                        try:
+                            try:                            
+                                Z_trace = stream_ppol_filt.select(channel=Z_comp)[0]
+                            except IndexError:
+                                print(u"WARNING: Ppol Main: No data for Z-component '%s' found. Please check config file and/or header information." % Z_comp)
+                                continue
+
+                        try
                             N_trace = stream_ppol_filt.select(channel=N_comp)[0]
-                            E_trace = stream_ppol_filt.select(channel=E_comp)[0]
-                        except:
-                            # It could happen that a hyrdophone (or other) channel was in 'stream_ppol' but a horizontal is missing. Then try block will fail.
+                        except IndexError:
+                            print(u"WARNING: Ppol Main: No data for N-component '%s' found. Please check config file and/or header information." % N_comp)
                             continue
 
+                        try
+                            E_trace = stream_ppol_filt.select(channel=E_comp)[0]
+                        except IndexError:
+                            print(u"WARNING: Ppol Main: No data for E-component '%s' found. Please check config file and/or header information." % E_comp)
+                            continue
 
                         # ppol_calc
                         ppol_measure = ppol(comp_N=N_trace, comp_E=E_trace, comp_Z=Z_trace)
@@ -363,6 +373,8 @@ def ppol_eval(config_file, ppol_results_file_all):
     params     = read_config(config_file)
     
     N_comp     = params['general']['components']['N_comp']
+
+    v_model    = params['phase']['v_model']
 
     conditions = params['statistics']['conditions']
     culling    = params['statistics']['culling']
@@ -548,7 +560,7 @@ def ppol_eval(config_file, ppol_results_file_all):
     statistic = [u'%s %s APPLIED: %s' % (len(conditions_apply), conditions_str, ', '.join(conditions_apply)),
                  u'' ,
                  u'RETAINED %4d OUT OF %5d INDIVIDUAL MEASUREMENTS (USED!=0, %s), coming from'                                  % (len(indices_used_all_unique), len(results_all), cull_string) ,
-                 u'         %4d OUT OF %5d UNIQUE EARTHQUAKES'                                                                  % (len(unique_earthquakes_new), len(unique_earthquakes_all)) ,
+                 u'         %4d OUT OF %5d UNIQUE EARTHQUAKES (v-model: %s)'                                                    % (len(unique_earthquakes_new), len(unique_earthquakes_all), v_model) ,
                  u'' ,
                  u'Orientations-2D (N --> %s):'                                                                                 % N_comp,
                  u'    - mean       = %5.1f\u00B1%5.1f (%s\u03C3, n=%4d)'                                                       % (mean2D,   ang_deviation2D, STD_factor,   len(results_mean2D)) ,

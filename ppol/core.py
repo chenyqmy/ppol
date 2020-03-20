@@ -286,7 +286,7 @@ class ppol():
                 print(u'WARNING: Data do not start at the same time. Ppol analysis is performed nevertheless.')
                 print('  '+self.trace_N.__str__())
                 print('  '+self.trace_E.__str__())
-    def calc(self, bias=False, fix_angles='EQ', Xoffset_samples_for_amplitude=None, **kwargs):
+    def calc(self, bias=False, fix_angles='EQ', Xoffset_samples_for_amplitude=0, **kwargs):
 
         r"""
         DO INDIVIDUAL PPOL MEASUREMENTS
@@ -327,6 +327,7 @@ class ppol():
 
         ### assign needed data
         self.fix_angles = fix_angles.upper()
+        Xoffset_samples_for_amplitude = int(Xoffset_samples_for_amplitude)
 
         data_1 = self.trace_N.data
         data_2 = self.trace_E.data
@@ -588,7 +589,7 @@ class ppol():
         ### ASSIGN / RETURN RESULTS
         self.results = results
         return self.results
-    def plot(self, title='', verticals=(), outfile=None, show=True, **kwargs):
+    def plot(self, title='', verticals=(), outfile=None, show=True, original_data=False, **kwargs):
 
         """
         PLOT INDIVIDUAL PPOL MEASUREMENT
@@ -623,16 +624,27 @@ class ppol():
 
         ### PLOT WAVEFORMS
         # Figure instance
-        fig = plt.figure(figsize=(12,8))
+        if original_data:
+            rows = 3
+            fig  = plt.figure(figsize=(9,9))
+            gs   = fig.add_gridspec(rows, 3)
+            ax0  = fig.add_subplot(gs[0, :])
+            ax0  = quick_plot(*original_data, verts=verticals, ylabel='Amplitudes', xlabel='Time', legend_loc='upper right', axis=ax0)
+            ax1  = fig.add_subplot(gs[rows-2, :], sharex=ax0)
+            ax1  = quick_plot(self.trace_N, self.trace_E, self.trace_Z, verts=verticals, ylabel='Amplitudes', xlabel='Time', legend_loc='upper right', axis=ax1)
+
+        else:
+            rows = 2
+            fig  = plt.figure(figsize=(9,6))
+            gs   = fig.add_gridspec(rows, 3)
+            ax1  = fig.add_subplot(gs[rows-2, :])
+            ax1  = quick_plot(self.trace_N, self.trace_E, self.trace_Z, verts=verticals, ylabel='Amplitudes', xlabel='Time', legend_loc='upper right', axis=ax1)
+       
         if title:
             fig.canvas.set_window_title('Ppol plot individual measurement: %s' % title)
         else:
             fig.canvas.set_window_title('Ppol plot individual measurement')
         fig.suptitle(title, fontsize=11)
-        gs  = fig.add_gridspec(2, 3)
-
-        ax1 = fig.add_subplot(gs[0, :])
-        ax1 = quick_plot(self.trace_N, self.trace_E, self.trace_Z, verts=verticals, ylabel='Amplitudes', xlabel='Time', legend_loc='upper right', axis=ax1)
 
 
         ### SMALL HACKS to make sure for small amplitudes everything works out (precisely: arrow head of angle indicators)
@@ -673,7 +685,7 @@ class ppol():
         y2      = maxi/2*np.cos( (BAZ_2D+2)*np.pi/180 )
 
         # Set-up
-        ax2 = fig.add_subplot(gs[1, 0])
+        ax2 = fig.add_subplot(gs[rows-1, 0])
         ax2.grid(ls='-.', lw=0.5)
         ax2.set(xlabel=label_2, ylabel=label_1)
         ax2.set_ylim([-maxi, maxi])
@@ -730,7 +742,7 @@ class ppol():
             y2    = maxi/2*np.cos( (INC_2D+2)*np.pi/180 )
             
             # Set-up
-            ax3 = fig.add_subplot(gs[1, 1])
+            ax3 = fig.add_subplot(gs[rows-1, 1])
             ax3.grid(ls='-.', lw=0.5, zorder=-1)
             ax3.set(xlabel=label_R, ylabel=label_Z)
             ax3.set_ylim([-maxi, maxi])
@@ -780,7 +792,7 @@ class ppol():
             max_dist = np.sqrt(3*(maxi*2)**2)
 
             # Set-up
-            ax4 = fig.add_subplot(gs[1, 2], projection='3d')
+            ax4 = fig.add_subplot(gs[rows-1, 2], projection='3d')
             ax4.set_xlabel(label_2, labelpad=5, fontsize=10)
             ax4.set_ylabel(label_1, labelpad=5, fontsize=10)
             ax4.zaxis.set_rotate_label(False)    # disable automatic rotation
