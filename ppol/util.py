@@ -536,9 +536,9 @@ def quick_plot(*y,
         ax = axis
 
     ax.ticklabel_format(axis='y', style='sci', scilimits=(-3, 3))
-    ax.set_title(title, fontsize=13)
-    ax.set_xlabel(xlabel, fontsize=11)
-    ax.set_ylabel(ylabel, fontsize=11)
+    ax.set_title(title, fontsize=11)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
     ax.grid(ls='-.', lw=0.5)
     if xscale:
         ax.set_xscale(xscale)
@@ -698,7 +698,7 @@ def quick_plot(*y,
 
 
     ### Saving & showing ..
-    ax.legend(loc=legend_loc)
+    ax.legend(loc=legend_loc, prop={'size': 8})
     if axis:
         return ax
 

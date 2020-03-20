@@ -119,7 +119,7 @@
 #   | 8 CONDITIONS APPLIED: INC_2D<85, INC_3D<85, SNR_HOR_2D>=20, FILTER!="No Filter", POL_HOR_2D>=0.9, POL_RZ_2D>=0.9, POL_3D>=0.9, BAZ_ERR_2D<=20 |
 #   |                                                                                                                                               |
 #   | RETAINED  114 OUT OF   795 INDIVIDUAL MEASUREMENTS (USED!=0, data culled), coming from                                                        |
-#   |            17 OUT OF    51 UNIQUE EARTHQUAKES                                                                                                 |
+#   |            17 OUT OF    51 UNIQUE EARTHQUAKES (v-model: iasp91)                                                                               |
 #   |                                                                                                                                               |
 #   | Orientations-2D (N --> BH1):                                                                                                                  |
 #   |     - mean       = 267.0±  8.9 (2σ, n= 114)                                                                                                   |
@@ -134,5 +134,5 @@
 #   |     - fit median = 265.9±  1.4 (2σ, n= 107, A2= 0.5, A3=-0.6, A4= 4.2, A5=-1.4, Xsq_red=   5)                                                 |
 #   |                                                                                                                                               |
 #   | USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all ..                                             |
-#   | Timestamp: 2020-03-19T11:15:12                                                                                                                |
+#   | Timestamp: 2020-03-20T09:58:34                                                                                                                |
 #   +-----------------------------------------------------------------------------------------------------------------------------------------------+

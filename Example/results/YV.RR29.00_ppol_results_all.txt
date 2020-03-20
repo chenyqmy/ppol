@@ -815,7 +815,7 @@
 #   |     - fit median = 265.9±  1.4 (2σ, n= 107, A2= 0.5, A3=-0.6, A4= 4.2, A5=-1.4, Xsq_red=   5)                                                 |
 #   |                                                                                                                                               |
 #   | USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all ..                                             |
-#   | Timestamp: 2020-03-19T11:09:09                                                                                                                |
+#   | Timestamp: 2020-03-20T09:54:58                                                                                                                |
 #   +-----------------------------------------------------------------------------------------------------------------------------------------------+
 
 
@@ -838,222 +838,15 @@
 #   |     - fit median = 265.9±  1.4 (2σ, n= 107, A2= 0.5, A3=-0.6, A4= 4.2, A5=-1.4, Xsq_red=   5)                                                 |
 #   |                                                                                                                                               |
 #   | USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all ..                                             |
-#   | Timestamp: 2020-03-19T11:09:27                                                                                                                |
+#   | Timestamp: 2020-03-20T09:57:22                                                                                                                |
 #   +-----------------------------------------------------------------------------------------------------------------------------------------------+
-
-
-#   +-------------------------------------------------------------------------------------------------------------------------------+
-#   | 7 CONDITIONS APPLIED: INC_2D<85, INC_3D<85, SNR_HOR_2D>=20, FILTER!="No Filter", POL_HOR_2D>=0.9, POL_3D>=0.9, BAZ_ERR_2D<=20 |
-#   |                                                                                                                               |
-#   | RETAINED  118 OUT OF   795 INDIVIDUAL MEASUREMENTS (USED!=0, data culled), coming from                                        |
-#   |            17 OUT OF    51 UNIQUE EARTHQUAKES                                                                                 |
-#   |                                                                                                                               |
-#   | Orientations-2D (N --> BH1):                                                                                                  |
-#   |     - mean       = 267.0±  8.8 (2σ, n= 118)                                                                                   |
-#   |     - fit mean   = 260.2±  3.4 (2σ, n= 118, A2=10.5, A3=-2.4, A4= 5.7, A5= 3.9, Xsq_red=   7)                                 |
-#   |     - median     = 266.8±  5.0 (2σ, n= 110)                                                                                   |
-#   |     - fit median = 262.1±  3.8 (2σ, n= 110, A2= 7.3, A3=-1.7, A4= 5.1, A5= 2.3, Xsq_red=   4)                                 |
-#   |                                                                                                                               |
-#   | Orientations-3D (N --> BH1):                                                                                                  |
-#   |     - mean       = 267.0±  8.9 (2σ, n= 118)                                                                                   |
-#   |     - fit mean   = 265.4±  1.4 (2σ, n= 118, A2= 1.5, A3=-0.8, A4= 4.3, A5=-0.8, Xsq_red=   7)                                 |
-#   |     - median     = 266.7±  5.3 (2σ, n= 110)                                                                                   |
-#   |     - fit median = 266.0±  1.4 (2σ, n= 110, A2= 0.4, A3=-0.6, A4= 4.1, A5=-1.4, Xsq_red=   4)                                 |
-#   |                                                                                                                               |
-#   | USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all ..                             |
-#   | Timestamp: 2020-03-19T11:10:09                                                                                                |
-#   +-------------------------------------------------------------------------------------------------------------------------------+
-
-
-#   +-------------------------------------------------------------------------------------------------------------------------------+
-#   | 7 CONDITIONS APPLIED: INC_2D<85, INC_3D<85, SNR_HOR_2D>=20, FILTER!="No Filter", POL_HOR_2D>=0.9, POL_3D>=0.9, BAZ_ERR_2D<=20 |
-#   |                                                                                                                               |
-#   | RETAINED  118 OUT OF   795 INDIVIDUAL MEASUREMENTS (USED!=0, data culled), coming from                                        |
-#   |            17 OUT OF    51 UNIQUE EARTHQUAKES                                                                                 |
-#   |                                                                                                                               |
-#   | Orientations-2D (N --> BH1):                                                                                                  |
-#   |     - mean       = 267.0±  8.8 (2σ, n= 118)                                                                                   |
-#   |     - fit mean   = 260.2±  3.4 (2σ, n= 118, A2=10.5, A3=-2.4, A4= 5.7, A5= 3.9, Xsq_red=   7)                                 |
-#   |     - median     = 266.8±  5.0 (2σ, n= 110)                                                                                   |
-#   |     - fit median = 262.1±  3.8 (2σ, n= 110, A2= 7.3, A3=-1.7, A4= 5.1, A5= 2.3, Xsq_red=   4)                                 |
-#   |                                                                                                                               |
-#   | Orientations-3D (N --> BH1):                                                                                                  |
-#   |     - mean       = 267.0±  8.9 (2σ, n= 118)                                                                                   |
-#   |     - fit mean   = 265.4±  1.4 (2σ, n= 118, A2= 1.5, A3=-0.8, A4= 4.3, A5=-0.8, Xsq_red=   7)                                 |
-#   |     - median     = 266.7±  5.3 (2σ, n= 110)                                                                                   |
-#   |     - fit median = 266.0±  1.4 (2σ, n= 110, A2= 0.4, A3=-0.6, A4= 4.1, A5=-1.4, Xsq_red=   4)                                 |
-#   |                                                                                                                               |
-#   | USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all ..                             |
-#   | Timestamp: 2020-03-19T11:10:44                                                                                                |
-#   +-------------------------------------------------------------------------------------------------------------------------------+
-
-
-#   +-------------------------------------------------------------------------------------------------------------------------------+
-#   | 7 CONDITIONS APPLIED: INC_2D<85, INC_3D<85, SNR_HOR_2D>=20, FILTER!="No Filter", POL_HOR_2D>=0.9, POL_3D>=0.9, BAZ_ERR_2D<=20 |
-#   |                                                                                                                               |
-#   | RETAINED  118 OUT OF   795 INDIVIDUAL MEASUREMENTS (USED!=0, data culled), coming from                                        |
-#   |            17 OUT OF    51 UNIQUE EARTHQUAKES                                                                                 |
-#   |                                                                                                                               |
-#   | Orientations-2D (N --> BH1):                                                                                                  |
-#   |     - mean       = 267.0±  8.8 (2σ, n= 118)                                                                                   |
-#   |     - fit mean   = 260.2±  3.4 (2σ, n= 118, A2=10.5, A3=-2.4, A4= 5.7, A5= 3.9, Xsq_red=   7)                                 |
-#   |     - median     = 266.8±  5.0 (2σ, n= 110)                                                                                   |
-#   |     - fit median = 262.1±  3.8 (2σ, n= 110, A2= 7.3, A3=-1.7, A4= 5.1, A5= 2.3, Xsq_red=   4)                                 |
-#   |                                                                                                                               |
-#   | Orientations-3D (N --> BH1):                                                                                                  |
-#   |     - mean       = 267.0±  8.9 (2σ, n= 118)                                                                                   |
-#   |     - fit mean   = 265.4±  1.4 (2σ, n= 118, A2= 1.5, A3=-0.8, A4= 4.3, A5=-0.8, Xsq_red=   7)                                 |
-#   |     - median     = 266.7±  5.3 (2σ, n= 110)                                                                                   |
-#   |     - fit median = 266.0±  1.4 (2σ, n= 110, A2= 0.4, A3=-0.6, A4= 4.1, A5=-1.4, Xsq_red=   4)                                 |
-#   |                                                                                                                               |
-#   | USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all ..                             |
-#   | Timestamp: 2020-03-19T11:11:17                                                                                                |
-#   +-------------------------------------------------------------------------------------------------------------------------------+
-
-
-#   +-------------------------------------------------------------------------------------------------------------------------------+
-#   | 7 CONDITIONS APPLIED: INC_2D<85, INC_3D<85, SNR_HOR_2D>=20, FILTER!="No Filter", POL_HOR_2D>=0.9, POL_3D>=0.9, BAZ_ERR_2D<=20 |
-#   |                                                                                                                               |
-#   | RETAINED  118 OUT OF   795 INDIVIDUAL MEASUREMENTS (USED!=0, data culled), coming from                                        |
-#   |            17 OUT OF    51 UNIQUE EARTHQUAKES                                                                                 |
-#   |                                                                                                                               |
-#   | Orientations-2D (N --> BH1):                                                                                                  |
-#   |     - mean       = 267.0±  8.8 (2σ, n= 118)                                                                                   |
-#   |     - fit mean   = 260.2±  3.4 (2σ, n= 118, A2=10.5, A3=-2.4, A4= 5.7, A5= 3.9, Xsq_red=   7)                                 |
-#   |     - median     = 266.8±  5.0 (2σ, n= 110)                                                                                   |
-#   |     - fit median = 262.1±  3.8 (2σ, n= 110, A2= 7.3, A3=-1.7, A4= 5.1, A5= 2.3, Xsq_red=   4)                                 |
-#   |                                                                                                                               |
-#   | Orientations-3D (N --> BH1):                                                                                                  |
-#   |     - mean       = 267.0±  8.9 (2σ, n= 118)                                                                                   |
-#   |     - fit mean   = 265.4±  1.4 (2σ, n= 118, A2= 1.5, A3=-0.8, A4= 4.3, A5=-0.8, Xsq_red=   7)                                 |
-#   |     - median     = 266.7±  5.3 (2σ, n= 110)                                                                                   |
-#   |     - fit median = 266.0±  1.4 (2σ, n= 110, A2= 0.4, A3=-0.6, A4= 4.1, A5=-1.4, Xsq_red=   4)                                 |
-#   |                                                                                                                               |
-#   | USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all ..                             |
-#   | Timestamp: 2020-03-19T11:11:50                                                                                                |
-#   +-------------------------------------------------------------------------------------------------------------------------------+
-
-
-#   +-------------------------------------------------------------------------------------------------------------------------------+
-#   | 7 CONDITIONS APPLIED: INC_2D<85, INC_3D<85, SNR_HOR_2D>=20, FILTER!="No Filter", POL_HOR_2D>=0.9, POL_3D>=0.9, BAZ_ERR_2D<=20 |
-#   |                                                                                                                               |
-#   | RETAINED  118 OUT OF   795 INDIVIDUAL MEASUREMENTS (USED!=0, data culled), coming from                                        |
-#   |            17 OUT OF    51 UNIQUE EARTHQUAKES                                                                                 |
-#   |                                                                                                                               |
-#   | Orientations-2D (N --> BH1):                                                                                                  |
-#   |     - mean       = 267.0±  8.8 (2σ, n= 118)                                                                                   |
-#   |     - fit mean   = 260.2±  3.4 (2σ, n= 118, A2=10.5, A3=-2.4, A4= 5.7, A5= 3.9, Xsq_red=   7)                                 |
-#   |     - median     = 266.8±  5.0 (2σ, n= 110)                                                                                   |
-#   |     - fit median = 262.1±  3.8 (2σ, n= 110, A2= 7.3, A3=-1.7, A4= 5.1, A5= 2.3, Xsq_red=   4)                                 |
-#   |                                                                                                                               |
-#   | Orientations-3D (N --> BH1):                                                                                                  |
-#   |     - mean       = 267.0±  8.9 (2σ, n= 118)                                                                                   |
-#   |     - fit mean   = 265.4±  1.4 (2σ, n= 118, A2= 1.5, A3=-0.8, A4= 4.3, A5=-0.8, Xsq_red=   7)                                 |
-#   |     - median     = 266.7±  5.3 (2σ, n= 110)                                                                                   |
-#   |     - fit median = 266.0±  1.4 (2σ, n= 110, A2= 0.4, A3=-0.6, A4= 4.1, A5=-1.4, Xsq_red=   4)                                 |
-#   |                                                                                                                               |
-#   | USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all ..                             |
-#   | Timestamp: 2020-03-19T11:12:07                                                                                                |
-#   +-------------------------------------------------------------------------------------------------------------------------------+
-
-
-#   +-------------------------------------------------------------------------------------------------------------------------------+
-#   | 7 CONDITIONS APPLIED: INC_2D<85, INC_3D<85, SNR_HOR_2D>=20, FILTER!="No Filter", POL_HOR_2D>=0.9, POL_3D>=0.9, BAZ_ERR_2D<=20 |
-#   |                                                                                                                               |
-#   | RETAINED  118 OUT OF   795 INDIVIDUAL MEASUREMENTS (USED!=0, data culled), coming from                                        |
-#   |            17 OUT OF    51 UNIQUE EARTHQUAKES                                                                                 |
-#   |                                                                                                                               |
-#   | Orientations-2D (N --> BH1):                                                                                                  |
-#   |     - mean       = 267.0±  8.8 (2σ, n= 118)                                                                                   |
-#   |     - fit mean   = 260.2±  3.4 (2σ, n= 118, A2=10.5, A3=-2.4, A4= 5.7, A5= 3.9, Xsq_red=   7)                                 |
-#   |     - median     = 266.8±  5.0 (2σ, n= 110)                                                                                   |
-#   |     - fit median = 262.1±  3.8 (2σ, n= 110, A2= 7.3, A3=-1.7, A4= 5.1, A5= 2.3, Xsq_red=   4)                                 |
-#   |                                                                                                                               |
-#   | Orientations-3D (N --> BH1):                                                                                                  |
-#   |     - mean       = 267.0±  8.9 (2σ, n= 118)                                                                                   |
-#   |     - fit mean   = 265.4±  1.4 (2σ, n= 118, A2= 1.5, A3=-0.8, A4= 4.3, A5=-0.8, Xsq_red=   7)                                 |
-#   |     - median     = 266.7±  5.3 (2σ, n= 110)                                                                                   |
-#   |     - fit median = 266.0±  1.4 (2σ, n= 110, A2= 0.4, A3=-0.6, A4= 4.1, A5=-1.4, Xsq_red=   4)                                 |
-#   |                                                                                                                               |
-#   | USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all ..                             |
-#   | Timestamp: 2020-03-19T11:12:23                                                                                                |
-#   +-------------------------------------------------------------------------------------------------------------------------------+
-
-
-#   +-------------------------------------------------------------------------------------------------------------------------------+
-#   | 7 CONDITIONS APPLIED: INC_2D<85, INC_3D<85, SNR_HOR_2D>=20, FILTER!="No Filter", POL_HOR_2D>=0.9, POL_3D>=0.9, BAZ_ERR_2D<=20 |
-#   |                                                                                                                               |
-#   | RETAINED  118 OUT OF   795 INDIVIDUAL MEASUREMENTS (USED!=0, data culled), coming from                                        |
-#   |            17 OUT OF    51 UNIQUE EARTHQUAKES                                                                                 |
-#   |                                                                                                                               |
-#   | Orientations-2D (N --> BH1):                                                                                                  |
-#   |     - mean       = 267.0±  8.8 (2σ, n= 118)                                                                                   |
-#   |     - fit mean   = 260.2±  3.4 (2σ, n= 118, A2=10.5, A3=-2.4, A4= 5.7, A5= 3.9, Xsq_red=   7)                                 |
-#   |     - median     = 266.8±  5.0 (2σ, n= 110)                                                                                   |
-#   |     - fit median = 262.1±  3.8 (2σ, n= 110, A2= 7.3, A3=-1.7, A4= 5.1, A5= 2.3, Xsq_red=   4)                                 |
-#   |                                                                                                                               |
-#   | Orientations-3D (N --> BH1):                                                                                                  |
-#   |     - mean       = 267.0±  8.9 (2σ, n= 118)                                                                                   |
-#   |     - fit mean   = 265.4±  1.4 (2σ, n= 118, A2= 1.5, A3=-0.8, A4= 4.3, A5=-0.8, Xsq_red=   7)                                 |
-#   |     - median     = 266.7±  5.3 (2σ, n= 110)                                                                                   |
-#   |     - fit median = 266.0±  1.4 (2σ, n= 110, A2= 0.4, A3=-0.6, A4= 4.1, A5=-1.4, Xsq_red=   4)                                 |
-#   |                                                                                                                               |
-#   | USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all ..                             |
-#   | Timestamp: 2020-03-19T11:12:38                                                                                                |
-#   +-------------------------------------------------------------------------------------------------------------------------------+
-
-
-#   +------------------------------------------------------------------------------------------------------------------+
-#   | 6 CONDITIONS APPLIED: INC_2D<85, INC_3D<85, SNR_HOR_2D>=20, FILTER!="No Filter", POL_HOR_2D>=0.9, BAZ_ERR_2D<=20 |
-#   |                                                                                                                  |
-#   | RETAINED  119 OUT OF   795 INDIVIDUAL MEASUREMENTS (USED!=0, data culled), coming from                           |
-#   |            17 OUT OF    51 UNIQUE EARTHQUAKES                                                                    |
-#   |                                                                                                                  |
-#   | Orientations-2D (N --> BH1):                                                                                     |
-#   |     - mean       = 267.3± 11.1 (2σ, n= 119)                                                                      |
-#   |     - fit mean   = 260.7±  3.4 (2σ, n= 119, A2=10.2, A3=-2.4, A4= 5.7, A5= 3.3, Xsq_red=   7)                    |
-#   |     - median     = 266.8±  5.0 (2σ, n= 110)                                                                      |
-#   |     - fit median = 262.1±  3.8 (2σ, n= 110, A2= 7.3, A3=-1.7, A4= 5.1, A5= 2.3, Xsq_red=   4)                    |
-#   |                                                                                                                  |
-#   | Orientations-3D (N --> BH1):                                                                                     |
-#   |     - mean       = 267.3± 11.4 (2σ, n= 119)                                                                      |
-#   |     - fit mean   = 265.6±  1.4 (2σ, n= 119, A2= 1.3, A3=-0.8, A4= 4.2, A5=-1.1, Xsq_red=   7)                    |
-#   |     - median     = 266.7±  5.3 (2σ, n= 111)                                                                      |
-#   |     - fit median = 265.9±  1.4 (2σ, n= 111, A2= 0.5, A3=-0.6, A4= 4.2, A5=-1.4, Xsq_red=   5)                    |
-#   |                                                                                                                  |
-#   | USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all ..                |
-#   | Timestamp: 2020-03-19T11:12:52                                                                                   |
-#   +------------------------------------------------------------------------------------------------------------------+
-
-
-#   +------------------------------------------------------------------------------------------------------------------+
-#   | 6 CONDITIONS APPLIED: INC_2D<85, INC_3D<85, SNR_HOR_2D>=20, FILTER!="No Filter", POL_HOR_2D>=0.9, BAZ_ERR_2D<=20 |
-#   |                                                                                                                  |
-#   | RETAINED  119 OUT OF   795 INDIVIDUAL MEASUREMENTS (USED!=0, data culled), coming from                           |
-#   |            17 OUT OF    51 UNIQUE EARTHQUAKES                                                                    |
-#   |                                                                                                                  |
-#   | Orientations-2D (N --> BH1):                                                                                     |
-#   |     - mean       = 267.3± 11.1 (2σ, n= 119)                                                                      |
-#   |     - fit mean   = 260.7±  3.4 (2σ, n= 119, A2=10.2, A3=-2.4, A4= 5.7, A5= 3.3, Xsq_red=   7)                    |
-#   |     - median     = 266.8±  5.0 (2σ, n= 110)                                                                      |
-#   |     - fit median = 262.1±  3.8 (2σ, n= 110, A2= 7.3, A3=-1.7, A4= 5.1, A5= 2.3, Xsq_red=   4)                    |
-#   |                                                                                                                  |
-#   | Orientations-3D (N --> BH1):                                                                                     |
-#   |     - mean       = 267.3± 11.4 (2σ, n= 119)                                                                      |
-#   |     - fit mean   = 265.6±  1.4 (2σ, n= 119, A2= 1.3, A3=-0.8, A4= 4.2, A5=-1.1, Xsq_red=   7)                    |
-#   |     - median     = 266.7±  5.3 (2σ, n= 111)                                                                      |
-#   |     - fit median = 265.9±  1.4 (2σ, n= 111, A2= 0.5, A3=-0.6, A4= 4.2, A5=-1.4, Xsq_red=   5)                    |
-#   |                                                                                                                  |
-#   | USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all ..                |
-#   | Timestamp: 2020-03-19T11:14:16                                                                                   |
-#   +------------------------------------------------------------------------------------------------------------------+
 
 
 #   +-----------------------------------------------------------------------------------------------------------------------------------------------+
 #   | 8 CONDITIONS APPLIED: INC_2D<85, INC_3D<85, SNR_HOR_2D>=20, FILTER!="No Filter", POL_HOR_2D>=0.9, POL_RZ_2D>=0.9, POL_3D>=0.9, BAZ_ERR_2D<=20 |
 #   |                                                                                                                                               |
 #   | RETAINED  114 OUT OF   795 INDIVIDUAL MEASUREMENTS (USED!=0, data culled), coming from                                                        |
-#   |            17 OUT OF    51 UNIQUE EARTHQUAKES                                                                                                 |
+#   |            17 OUT OF    51 UNIQUE EARTHQUAKES (v-model: iasp91)                                                                               |
 #   |                                                                                                                                               |
 #   | Orientations-2D (N --> BH1):                                                                                                                  |
 #   |     - mean       = 267.0±  8.9 (2σ, n= 114)                                                                                                   |
@@ -1068,28 +861,5 @@
 #   |     - fit median = 265.9±  1.4 (2σ, n= 107, A2= 0.5, A3=-0.6, A4= 4.2, A5=-1.4, Xsq_red=   5)                                                 |
 #   |                                                                                                                                               |
 #   | USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all ..                                             |
-#   | Timestamp: 2020-03-19T11:14:36                                                                                                                |
-#   +-----------------------------------------------------------------------------------------------------------------------------------------------+
-
-
-#   +-----------------------------------------------------------------------------------------------------------------------------------------------+
-#   | 8 CONDITIONS APPLIED: INC_2D<85, INC_3D<85, SNR_HOR_2D>=20, FILTER!="No Filter", POL_HOR_2D>=0.9, POL_RZ_2D>=0.9, POL_3D>=0.9, BAZ_ERR_2D<=20 |
-#   |                                                                                                                                               |
-#   | RETAINED  114 OUT OF   795 INDIVIDUAL MEASUREMENTS (USED!=0, data culled), coming from                                                        |
-#   |            17 OUT OF    51 UNIQUE EARTHQUAKES                                                                                                 |
-#   |                                                                                                                                               |
-#   | Orientations-2D (N --> BH1):                                                                                                                  |
-#   |     - mean       = 267.0±  8.9 (2σ, n= 114)                                                                                                   |
-#   |     - fit mean   = 260.2±  3.4 (2σ, n= 114, A2=10.5, A3=-2.4, A4= 5.7, A5= 3.9, Xsq_red=   7)                                                 |
-#   |     - median     = 266.7±  5.0 (2σ, n= 107)                                                                                                   |
-#   |     - fit median = 262.0±  3.7 (2σ, n= 107, A2= 7.5, A3=-1.7, A4= 5.2, A5= 2.3, Xsq_red=   4)                                                 |
-#   |                                                                                                                                               |
-#   | Orientations-3D (N --> BH1):                                                                                                                  |
-#   |     - mean       = 267.0±  9.1 (2σ, n= 114)                                                                                                   |
-#   |     - fit mean   = 265.4±  1.4 (2σ, n= 114, A2= 1.5, A3=-0.8, A4= 4.3, A5=-0.8, Xsq_red=   8)                                                 |
-#   |     - median     = 266.7±  5.6 (2σ, n= 107)                                                                                                   |
-#   |     - fit median = 265.9±  1.4 (2σ, n= 107, A2= 0.5, A3=-0.6, A4= 4.2, A5=-1.4, Xsq_red=   5)                                                 |
-#   |                                                                                                                                               |
-#   | USED: 0 -> not used, a -> mean2D, b -> median2D, c -> mean3D, d -> median3D. E.g., abcd -> all ..                                             |
-#   | Timestamp: 2020-03-19T11:15:12                                                                                                                |
+#   | Timestamp: 2020-03-20T09:58:34                                                                                                                |
 #   +-----------------------------------------------------------------------------------------------------------------------------------------------+

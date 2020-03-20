@@ -248,13 +248,13 @@ def ppol_main(config_file):
                                 print(u"WARNING: Ppol Main: No data for Z-component '%s' found. Please check config file and/or header information." % Z_comp)
                                 continue
 
-                        try
+                        try:
                             N_trace = stream_ppol_filt.select(channel=N_comp)[0]
                         except IndexError:
                             print(u"WARNING: Ppol Main: No data for N-component '%s' found. Please check config file and/or header information." % N_comp)
                             continue
 
-                        try
+                        try:
                             E_trace = stream_ppol_filt.select(channel=E_comp)[0]
                         except IndexError:
                             print(u"WARNING: Ppol Main: No data for E-component '%s' found. Please check config file and/or header information." % E_comp)
@@ -372,14 +372,13 @@ def ppol_eval(config_file, ppol_results_file_all):
     ### CONFIG VARIABLES
     params     = read_config(config_file)
     
-    N_comp     = params['general']['components']['N_comp']
-
-    v_model    = params['phase']['v_model']
-
     conditions = params['statistics']['conditions']
     culling    = params['statistics']['culling']
     errors     = params['statistics']['sigmas']
     
+    v_model    = params['phase']['v_model']
+    N_comp     = params['general']['components']['N_comp']
+
     
     
     ### READ INPUT FILE (output txt-file of `ppol_main`)
