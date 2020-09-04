@@ -122,20 +122,63 @@ def ppol_fit(fit_func, BAZs, orientations, sigma=None, absolute_sigma=True, p0=N
 class ppol():
 
     """
-    TO DO:
-        - data gaps
+    If stream object is passed, note that ppol does not currently handle gaps/overlaps.
+    In such case, only the first trace of each component is processed. This 
+    is true also if `starttime` and/or `endtime` are passed (only the FIRST
+    trace of each component corresponding to these times is processed).
+
+    So, no merging / interpolation of any kind is implemented.
+
+
+    results = PHI_2D,     PHI_err_2D, PHI_3D,     PHI_err_3D, \
+              INC_2D,     INC_err_2D, INC_3D,     INC_err_3D, \
+              SNR_HOR_2D, SNR_3D,     SNR_RZp_2D, SNR_RZp_3D, \
+              POL_HOR_2D, POL_3D,     POL_RZp_2D, POL_RZp_3D, \
+              eig_vec_2D, eig_val_2D, eig_vec_3D, eig_val_3D, \
+              data_R_2D,  data_T_2D,  data_R_3D,  data_T_3D
     """
 
-    def __init__(self, comp_N=None, comp_E=None, comp_Z=None, stream=None, demean=True, **kwargs):
-        traces       = self._assign_traces(comp_N=comp_N, comp_E=comp_E, comp_Z=comp_Z, stream=stream)
-        self.trace_N = traces[0].copy()
-        self.trace_E = traces[1].copy()
-        self.trace_Z = traces[2].copy()
+    def __init__(self, comp_N=None, comp_E=None, comp_Z=None, stream=None, starttime=None, endtime=None, demean=True, **kwargs):
+
+        """
+        `kwargs` are passed to `calc` method.
+        """
+
+        if starttime is not None:
+            self.starttime = UTCDateTime(starttime)
+        else:
+            self.starttime = starttime
+        if endtime is not None:
+            self.endtime = UTCDateTime(endtime)
+        else:
+            self.endtime = endtime
+        
+        self.trace_N, self.trace_E, self.trace_Z = self._assign_traces(comp_N=comp_N, comp_E=comp_E, comp_Z=comp_Z, stream=stream)    # returns a copy of the input data
+        self.traces_input = [self.trace_N.copy(), self.trace_E.copy(), self.trace_Z.copy()]  # have effect only for plotting and only if start- & endtime are given, so one can zoom out from the ppol data! ;)
+
+        if self.starttime is not None:
+            self.trace_N.trim(starttime=self.starttime)
+            self.trace_E.trim(starttime=self.starttime)
+            self.trace_Z.trim(starttime=self.starttime)
+        if self.endtime is not None:
+            self.trace_N.trim(endtime=self.endtime)
+            self.trace_E.trim(endtime=self.endtime)
+            self.trace_Z.trim(endtime=self.endtime)            
 
         if demean:
-            self.trace_N.detrend('demean')
-            self.trace_E.detrend('demean')
-            self.trace_Z.detrend('demean')
+            mean_N = np.mean(self.trace_N.data)
+            mean_E = np.mean(self.trace_E.data)
+            mean_Z = np.mean(self.trace_Z.data)                # if Z is empty trace object, mean will be np.nan
+
+            self.trace_N.data = self.trace_N.data - mean_N
+            self.trace_E.data = self.trace_E.data - mean_E
+            self.trace_Z.data = self.trace_Z.data - mean_Z     # if Z is empty trace object, this operation leaves the it still empty
+
+            # for plotting, these data will be demeaned the same way as the data where the ppol calc is run on. What is plotted will hence correspond to mathematical calculation.
+            self.traces_input[0].data = self.traces_input[0].data - mean_N
+            self.traces_input[1].data = self.traces_input[1].data - mean_E
+            self.traces_input[2].data = self.traces_input[2].data - mean_Z     # if Z is empty trace object, this operation leaves the it still empty
+
             self.demeaned = True
         else:
             self.demeaned = False
@@ -198,13 +241,65 @@ class ppol():
         """
 
         if stream is not None:
-            stream_N = stream.select(component='N') or stream.select(component='Q') or stream.select(component='U') or stream.select(component='1') or stream.select(component='T')
-            stream_E = stream.select(component='E') or stream.select(component='T') or stream.select(component='V') or stream.select(component='2') or stream.select(component='R')
-            stream_Z = stream.select(component='Z') or stream.select(component='L') or stream.select(component='W') or stream.select(component='3')
+            stream_N = stream.select(component='N') or stream.select(component='T') or stream.select(component='U') or stream.select(component='1') or stream.select(component='T')
+            stream_E = stream.select(component='E') or stream.select(component='L') or stream.select(component='V') or stream.select(component='2') or stream.select(component='R')
+            stream_Z = stream.select(component='Z') or stream.select(component='Q') or stream.select(component='W') or stream.select(component='3')
 
-            if not stream_N and not stream_E:
-                print(u'No idea how to perform polarization analysis on components: %s' % ', '.join( [tr.id for tr in stream] ))
+            if not stream_N or not stream_E:
+                print(u'WARNING: No idea how to perform polarization analysis on components: %s' % ', '.join( [tr.id for tr in stream] ))
                 sys.exit()
+
+            if self.starttime is not None:
+                for trace in stream_N:
+                    if trace.slice(starttime=self.starttime):
+                        trace_N = trace
+                        break
+                else:
+                    print(u'WARNING: No trace found in stream that corresponds to passed starttime %s.' % self.starttime)
+                    sys.exit()
+                for trace in stream_E:
+                    if trace.slice(starttime=self.starttime):
+                        trace_E = trace
+                        break
+                else:
+                    print(u'WARNING: No trace found in stream that corresponds to passed starttime %s.' % self.starttime)
+                    sys.exit()                        
+                if stream_Z is not None:
+                    for trace in stream_Z:
+                        if trace.slice(starttime=self.starttime):
+                            trace_Z = trace
+                            break
+                    else:
+                        print(u'WARNING: No trace found in stream that corresponds to passed starttime %s.' % self.starttime)
+                        sys.exit() 
+                else:
+                    trace_Z = Trace()
+
+            elif self.endtime is not None:
+                for trace in stream_N:
+                    if trace.slice(starttime=self.endtime):
+                        trace_N = trace
+                        break
+                else:
+                    print(u'WARNING: No trace found in stream that corresponds to passed endtime %s.' % self.endtime)
+                    sys.exit()                        
+                for trace in stream_E:
+                    if trace.slice(starttime=self.endtime):
+                        trace_E = trace
+                        break
+                else:
+                    print(u'WARNING: No trace found in stream that corresponds to passed endtime %s.' % self.endtime)
+                    sys.exit()                          
+                if stream_Z is not None:
+                    for trace in stream_Z:
+                        if trace.slice(starttime=self.endtime):
+                            trace_Z = trace
+                            break
+                    else:
+                        print(u'WARNING: No trace found in stream that corresponds to passed endtime %s.' % self.endtime)
+                        sys.exit()                              
+                else:
+                    trace_Z = Trace()
 
             else:
                 trace_N = stream_N[0]
@@ -242,16 +337,16 @@ class ppol():
                     print(u'`comp_Z` must be either a ObsPy `Trace` object or a `list`-like object containing your waveform data.')
                     sys.exit()                    
             else:
-                trace_Z = Trace()
+                trace_Z = Trace()           # trace object with empty data array
 
 
         else:
-            print(u'You must either specify an ObsPy `stream` object containing at least two horizontal components')
+            print(u'You must either specify an ObsPy `stream` object containing at least two components')
             print(u'or `comp_N` and `comp_E` (both either as ObsPy `Trace` objects or lists).')
             sys.exit()
 
 
-        return trace_N , trace_E, trace_Z
+        return trace_N.copy() , trace_E.copy(), trace_Z.copy()
     def _sanity_check(self):
 
         
@@ -263,6 +358,14 @@ class ppol():
         start_E = self.trace_E.stats.starttime
         start_Z = self.trace_Z.stats.starttime
 
+
+        # N or E have no data
+        if len_E==0 or len_N==0:
+            print(u'ERROR: One or multiple components have no data. Cannot perform ppol analysis.')
+            sys.exit()
+
+
+        # Comps have not same data length
         if len_Z != 0:
             if len_N!=len_E or len_N!=len_Z or len_E!=len_Z:
                 print(u'ERROR: Data lengths of components are not equal. Cannot perform ppol analysis.')
@@ -274,6 +377,7 @@ class ppol():
                 sys.exit()
 
 
+        # Comps do not start at same time - Warning only
         if len_Z != 0:
             if start_N!=start_E or start_N!=start_Z or start_E!=start_Z:
                 print(u'WARNING: Data do not start at the same time. Ppol analysis is performed nevertheless.')
@@ -288,7 +392,7 @@ class ppol():
                 print('  '+self.trace_E.__str__())
     def calc(self, bias=False, fix_angles='EQ', Xoffset_samples_for_amplitude=0, **kwargs):
 
-        r"""
+        """
         DO INDIVIDUAL PPOL MEASUREMENTS
 
         Take data arrays and perform 2-D and 3-D principle component
@@ -298,14 +402,14 @@ class ppol():
 
         Useful for seismology, for example.
 
-        |       ^  
-        |       \| data_1
-        |       \|
-        |       \|
-        |       \|
-        |       x------------> data_2
-        |     data_Z 
-        |  (pointing to you)
+               ^  
+               | data_1
+               |
+               |
+               |
+               o---------> data_2
+             data_Z 
+         (pointing to you, left-hand rule)
 
 
         180° ambiguity:
@@ -316,7 +420,6 @@ class ppol():
 
         Note
         ----
-
             An unknown event BAZ is the same as an unknown station orientation
             with a known event BAZ.
 
@@ -408,13 +511,6 @@ class ppol():
                 # correct radial and transverse data
                 data_R_2D, data_T_2D = rotate.rotate_ne_rt(data_1, data_2, PHI_2D)
 
-                # 2-D INC
-                INC_2D_OLD = INC_2D
-                if amp_Z>=0:
-                    INC_2D = np.abs(INC_2D) % 180
-                else:
-                    INC_2D = -1*np.abs(INC_2D) % 180
-
 
             else:
                 pass
@@ -436,7 +532,7 @@ class ppol():
             
             # Derived
             PHI_2D                         = (np.arctan2( eig_vec_2D_1[1].real, eig_vec_2D_1[0].real ) * 180/np.pi ) % 360
-            PHI_err_2D                     = np.arctan( np.sqrt( eig_val_2D[1]/eig_val_2D[0] )) * 180/np.pi
+            PHI_err_2D                     = np.arctan( np.sqrt( eig_val_2D[1]/eig_val_2D[0] )) * 180/np.pi             # Reymond (2010)
             SNR_HOR_2D                     = (eig_val_2D[0] - eig_val_2D[1]) / eig_val_2D[1]                            # De Meersman et al. (2006)
             POL_HOR_2D                     = 1 - eig_val_2D[1]/eig_val_2D[0]                                            # rectilinearity in horizontal plane (1 for linearised, 0 for circular polarisation). Jurkevics (1988)
             data_R_2D, data_T_2D           = rotate.rotate_ne_rt(data_1, data_2, PHI_2D)
@@ -494,7 +590,7 @@ class ppol():
 
 
             ### AMBIGUITY 180°
-            if self.fix_angles=='EQ':    # However, correct baz must deliver incidence angle>0, therefore can solve ambiguity
+            if self.fix_angles=='EQ':    # Correct baz must deliver incidence angle>0, therefore can solve ambiguity
                 if INC_2D < 0:
                     PHI_2D               = (PHI_2D+180)%360
                     INC_2D               = abs(INC_2D)
@@ -589,15 +685,17 @@ class ppol():
         ### ASSIGN / RETURN RESULTS
         self.results = results
         return self.results
-    def plot(self, title='', verticals=(), outfile=None, show=True, original_data=False, **kwargs):
+    def plot(self, title='', verts=(), outfile=None, show=True, original_data=False, **kwargs):
 
         """
         PLOT INDIVIDUAL PPOL MEASUREMENT
 
-
-        Either provide num,py lists or Obspy traces.
+        Either provide numpy lists or Obspy traces.
         Always plots 2-D angle
         Expects that all traces have same start time and same amount of samples!
+
+        `original_data` is plotted as provided. No demeaning or alike is done.
+        `kwargs` are passed to the quick_plot function.
         """
 
 
@@ -616,29 +714,36 @@ class ppol():
         #   only measures based on BAZ_2D printed, because they are always available
         BAZ_2D     = self.results[0]
         BAZ_err_2D = self.results[1]
-        INC_2D     = self.results[4]
-        INC_err_2D = self.results[5]
+        BAZ_3D     = self.results[2]
+        BAZ_err_3D = self.results[3]
+        INC_3D     = self.results[6]
+        INC_err_3D = self.results[7]
         eigvecs    = self.results[18]   # eig_vec_3D
         data_R     = self.results[20]   # comp_R_2D
 
 
         ### PLOT WAVEFORMS
         # Figure instance
+        if self.starttime is not None:
+            verts += (self.starttime, )
+        if self.endtime is not None:
+            verts += (self.endtime, )
+
         if original_data:
             rows = 3
             fig  = plt.figure(figsize=(9,9))
             gs   = fig.add_gridspec(rows, 3)
             ax0  = fig.add_subplot(gs[0, :])
-            ax0  = quick_plot(*original_data, verts=verticals, ylabel='Amplitudes', xlabel='Time', legend_loc='upper right', axis=ax0)
+            ax0  = quick_plot(*original_data, verts=verts, ylabel='Amplitude', xlabel='Time', legend_loc='upper right', axis=ax0, xlim=[self.starttime, self.endtime])
             ax1  = fig.add_subplot(gs[rows-2, :], sharex=ax0)
-            ax1  = quick_plot(self.trace_N, self.trace_E, self.trace_Z, verts=verticals, ylabel='Amplitudes', xlabel='Time', legend_loc='upper right', axis=ax1)
+            ax1  = quick_plot(*self.traces_input, verts=verts, ylabel='Amplitude', xlabel='Time', legend_loc='upper right', axis=ax1, xlim=[self.starttime, self.endtime], **kwargs)
 
         else:
             rows = 2
             fig  = plt.figure(figsize=(9,6))
             gs   = fig.add_gridspec(rows, 3)
             ax1  = fig.add_subplot(gs[rows-2, :])
-            ax1  = quick_plot(self.trace_N, self.trace_E, self.trace_Z, verts=verticals, ylabel='Amplitudes', xlabel='Time', legend_loc='upper right', axis=ax1)
+            ax1  = quick_plot(*self.traces_input, verts=verts, ylabel='Amplitude', xlabel='Time', legend_loc='upper right', axis=ax1, xlim=[self.starttime, self.endtime], **kwargs)
        
         if title:
             fig.canvas.set_window_title('Ppol plot individual measurement: %s' % title)
@@ -648,10 +753,14 @@ class ppol():
 
 
         ### SMALL HACKS to make sure for small amplitudes everything works out (precisely: arrow head of angle indicators)
-        factor      = 1
-        factor_str  = ''
+        factor     = 1
+        factor_str = ''
 
         if data_Z is not None:
+            BAZ         = BAZ_3D
+            BAZ_err     = BAZ_err_3D
+            BAZ_label   = 'BAZ_3D'
+
             if max( [max(abs(data_Z)), max(abs(data_1)), max(abs(data_2)), max(abs(data_R))] ) <= 1e-3:
                 factor      = 1e9
                 factor_str  = '%.0g' % (factor**-1)
@@ -661,6 +770,10 @@ class ppol():
                 data_R     *= factor
 
         else:
+            BAZ         = BAZ_2D
+            BAZ_err     = BAZ_err_2D
+            BAZ_label   = 'BAZ_2D'
+
             if max( [max(abs(data_1)), max(abs(data_2)), max(abs(data_R))] ) <= 1e-3:
                 factor      = 1e9
                 factor_str  = '%.0g' % (factor**-1)
@@ -673,16 +786,15 @@ class ppol():
         colours = [[0, 0, 1-0.6*i/len(data_1)] for i in range(len(data_2))]
         
         maxi    = max( list(np.abs(data_1))+list(np.abs(data_2)) ) * 1.05
-        
         xx      = np.linspace(-maxi, maxi, 100)
-        yy      = 1/np.tan(BAZ_2D*np.pi/180) * xx
-        yy_be   = 1/np.tan((BAZ_2D-BAZ_err_2D)*np.pi/180) * xx
-        yy_af   = 1/np.tan((BAZ_2D+BAZ_err_2D)*np.pi/180) * xx
+        yy      = 1/np.tan(BAZ*np.pi/180) * xx
+        yy_be   = 1/np.tan((BAZ-BAZ_err)*np.pi/180) * xx
+        yy_af   = 1/np.tan((BAZ+BAZ_err)*np.pi/180) * xx
         
-        x       = maxi/2*np.sin( (BAZ_2D-7)*np.pi/180 )
-        y       = maxi/2*np.cos( (BAZ_2D-7)*np.pi/180 )
-        x2      = maxi/2*np.sin( (BAZ_2D+2)*np.pi/180 )
-        y2      = maxi/2*np.cos( (BAZ_2D+2)*np.pi/180 )
+        x       = maxi/2*np.sin( (BAZ-7)*np.pi/180 )
+        y       = maxi/2*np.cos( (BAZ-7)*np.pi/180 )
+        x2      = maxi/2*np.sin( (BAZ+2)*np.pi/180 )
+        y2      = maxi/2*np.cos( (BAZ+2)*np.pi/180 )
 
         # Set-up
         ax2 = fig.add_subplot(gs[rows-1, 0])
@@ -691,7 +803,7 @@ class ppol():
         ax2.set_ylim([-maxi, maxi])
         ax2.set_xlim([-maxi, maxi])
         ax2.set_aspect('equal', adjustable='box')
-        ax2.text(1, 0, title+' (%s points)' % len(data_1), ha='right', color='red', transform=ax2.transAxes, fontsize=6, bbox=dict(boxstyle='round,pad=0', fc='white', ec="white", lw=0))
+        ax2.text(1, 0, '%s points' % len(data_1), ha='right', color='red', transform=ax2.transAxes, fontsize=6, bbox=dict(boxstyle='round,pad=0', fc='white', ec="white", lw=0))
         ax2.text(0, 1, factor_str, ha='center', color='black', transform=ax2.transAxes, fontsize=9, bbox=dict(boxstyle='round,pad=0', fc='white', ec="white", lw=0))
         
         ax2.spines['right'].set_color('none')
@@ -700,12 +812,12 @@ class ppol():
         ax2.spines['bottom'].set_color('none')  
         
         # Plot commands; data & Phi angle + erorrs
-        if (BAZ_2D+BAZ_err_2D)//180 != BAZ_2D//180.001 or BAZ_2D == 0:
+        if (BAZ+BAZ_err)//180 != BAZ//180.001 or BAZ == 0:
             ax2.fill_betweenx(yy_af, xx, facecolor='red', alpha=0.075)
             ax2.fill_betweenx(yy,    xx, facecolor='red', alpha=0.075)
         else:
             ax2.fill_between(xx, yy, yy_af, facecolor='red', alpha=0.075)       # error area of PHI
-        if (BAZ_2D-BAZ_err_2D)//180 != BAZ_2D//180.001 or BAZ_2D == 0:
+        if (BAZ-BAZ_err)//180 != BAZ//180.001 or BAZ == 0:
             ax2.fill_betweenx(yy_be, xx, facecolor='red', alpha=0.075)
             ax2.fill_betweenx(yy,    xx, facecolor='red', alpha=0.075)
         else:
@@ -716,13 +828,13 @@ class ppol():
         ax2.plot( xx, yy, 'indianred', lw=1.5, zorder=4)                                  # PHI results
                 
         # Angle arc + arrow head
-        ax2.add_patch( Arc([0,0], maxi,  maxi, 90, -BAZ_2D, 0, color='indianred', lw=1.5, zorder=5))
+        ax2.add_patch( Arc([0,0], maxi,  maxi, 90, -BAZ, 0, color='indianred', lw=1.5, zorder=5))
         a = FancyArrowPatch([x,y], [x2,y2], mutation_scale=20, lw=1.5, arrowstyle="-|>", color="indianred", zorder=6)
         ax2.add_artist(a)       
 
         # Legend
         scatter_proxy = mpl.lines.Line2D([0],[0], c="indianred", marker='>')
-        ax2.legend([scatter_proxy], ['BAZ_2D=(%.1f\u00B1%.1f)\u00b0' % (BAZ_2D, BAZ_err_2D)], numpoints=1, loc='upper right', prop={'size': 8})
+        ax2.legend([scatter_proxy], ['%s=(%.1f\u00B1%.1f)\u00b0' % (BAZ_label, BAZ, BAZ_err)], numpoints=1, loc='upper right', prop={'size': 8})
 
 
         ## plot axis (part) 2 and 3, if there's Z-data
@@ -732,14 +844,14 @@ class ppol():
             maxi  = max( list(np.abs(data_R))+list(np.abs(data_Z)) ) * 1.05
             
             xx    = np.linspace(-maxi, maxi, 100)
-            yy    = 1/np.tan( INC_2D*np.pi/180) * xx
-            yy_be = 1/np.tan((INC_2D-INC_err_2D)*np.pi/180) * xx
-            yy_af = 1/np.tan((INC_2D+INC_err_2D)*np.pi/180) * xx
+            yy    = 1/np.tan( INC_3D*np.pi/180) * xx
+            yy_be = 1/np.tan((INC_3D-INC_err_3D)*np.pi/180) * xx
+            yy_af = 1/np.tan((INC_3D+INC_err_3D)*np.pi/180) * xx
             
-            x     = maxi/2*np.sin( (INC_2D-7)*np.pi/180 )
-            y     = maxi/2*np.cos( (INC_2D-7)*np.pi/180 )
-            x2    = maxi/2*np.sin( (INC_2D+2)*np.pi/180 )
-            y2    = maxi/2*np.cos( (INC_2D+2)*np.pi/180 )
+            x     = maxi/2*np.sin( (INC_3D-7)*np.pi/180 )
+            y     = maxi/2*np.cos( (INC_3D-7)*np.pi/180 )
+            x2    = maxi/2*np.sin( (INC_3D+2)*np.pi/180 )
+            y2    = maxi/2*np.cos( (INC_3D+2)*np.pi/180 )
             
             # Set-up
             ax3 = fig.add_subplot(gs[rows-1, 1])
@@ -748,7 +860,7 @@ class ppol():
             ax3.set_ylim([-maxi, maxi])
             ax3.set_xlim([-maxi, maxi])
             ax3.set_aspect('equal', adjustable='box')
-            ax3.text(1, 0, title+' (%s points)' % len(data_2), horizontalalignment='right', color='red', transform=ax3.transAxes, fontsize=6, bbox=dict(boxstyle='round,pad=0', fc='white', ec="white", lw=0))
+            ax3.text(1, 0, '%s points' % len(data_2), horizontalalignment='right', color='red', transform=ax3.transAxes, fontsize=6, bbox=dict(boxstyle='round,pad=0', fc='white', ec="white", lw=0))
             ax3.text(0, 1, factor_str, ha='center', color='black', transform=ax3.transAxes, fontsize=9, bbox=dict(boxstyle='round,pad=0', fc='white', ec="white", lw=0))
         
             ax3.spines['right'].set_color('none')
@@ -757,12 +869,12 @@ class ppol():
             ax3.spines['bottom'].set_color('none')  
         
             # Plot commands; data & Phi angle + erorrs
-            if (INC_2D+INC_err_2D)//180 != INC_2D//180.001 or INC_2D == 0:
+            if (INC_3D+INC_err_3D)//180 != INC_3D//180.001 or INC_3D == 0:
                 ax3.fill_betweenx(yy_af, xx, facecolor='red', alpha=0.075)
                 ax3.fill_betweenx(yy,    xx, facecolor='red', alpha=0.075)
             else:
                 ax3.fill_between(xx, yy, yy_af, facecolor='red', alpha=0.075)           # error area of INC
-            if (INC_2D-INC_err_2D)//180 != INC_2D//180.001 or INC_2D == 0:
+            if (INC_3D-INC_err_3D)//180 != INC_3D//180.001 or INC_3D == 0:
                 ax3.fill_betweenx(yy_be, xx, facecolor='red', alpha=0.075)
                 ax3.fill_betweenx(yy,    xx, facecolor='red', alpha=0.075)
             else:
@@ -773,13 +885,13 @@ class ppol():
             ax3.plot( xx, yy, 'indianred', lw=1.5, zorder=4)
 
             # Angle arc + arrow head
-            ax3.add_patch( Arc([0,0], maxi,  maxi, 90, -INC_2D, 0, color='indianred', lw=1.5, zorder=5))
+            ax3.add_patch( Arc([0,0], maxi,  maxi, 90, -INC_3D, 0, color='indianred', lw=1.5, zorder=5))
             a = FancyArrowPatch([x,y], [x2,y2], mutation_scale=20, lw=1.5, arrowstyle="-|>", color="indianred", zorder=6)
             ax3.add_artist(a)
             
             # Legend
             scatter_proxy = mpl.lines.Line2D([0],[0], c="indianred", marker='>')
-            ax3.legend([scatter_proxy], ['INC_2D=(%.1f\u00B1%.1f)\u00b0' % (INC_2D, INC_err_2D)], loc='upper right', prop={'size': 8})
+            ax3.legend([scatter_proxy], ['INC_3D=(%.1f\u00B1%.1f)\u00b0' % (INC_3D, INC_err_3D)], loc='upper right', prop={'size': 8})
 
 
 

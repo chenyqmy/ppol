@@ -427,26 +427,35 @@ def _station_orientation_plot(parameters, station='', outfile=None, show=True):
         plt.show()
     plt.close()
 def quick_plot(*y, 
-    x           = None, 
-    data_labels = (), 
-    lw          = 1.5, 
-    win_title   = '', 
-    title       = '', 
-    xlabel      = 'Data points', 
-    ylabel      = 'Amplitude',
-    xscale      = None,
-    yscale      = None,
-    xinvert     = False, 
-    yinvert     = False, 
-    xlim        = None, 
-    ylim        = None, 
-    verts       = None, 
-    horis       = None, 
-    legend_loc  = 'best',
-    axis        = False, 
-    outfile     = None, 
-    show        = True, 
-    keep_open   = False):
+    x            = None, 
+    data_labels  = (), 
+    ls           = '-',
+    lw           = 1.5,
+    lc           = None,
+    win_title    = '', 
+    title        = '',
+    title_kwargs = {},
+    xlabel       = 'Data points', 
+    ylabel       = 'Amplitude',
+    grid         = True,
+    xscale       = None,
+    yscale       = None,
+    xinvert      = False, 
+    yinvert      = False, 
+    xlim         = None, 
+    ylim         = None,
+    date_format  = '%Y-%m-%d\n%H:%M:%S',
+    verts        = None,
+    vertsc       = None,
+    horis        = None,
+    horisc       = None,
+    figsize      = (10,8),
+    legend_loc   = 'best',
+    axis         = False,
+    outfile      = None, 
+    show         = True, 
+    keep_open    = False,
+    **kwargs):
 
     """
     This function allows for some convenient, quick 2-D plotting.
@@ -526,20 +535,27 @@ def quick_plot(*y,
     """
 
 
+    ### FIXED VARIABLES
+    fs_title  = 12
+    fs_label  = 11
+    fs_legend = 9
+
+
 
     ### Figure instance & settings
     if not axis:
-        fig = plt.figure(figsize=(16,10), num=title)
+        fig = plt.figure(num=title, figsize=figsize)
         fig.canvas.set_window_title(win_title)
         ax = fig.add_subplot(111)
     else:
         ax = axis
 
     ax.ticklabel_format(axis='y', style='sci', scilimits=(-3, 3))
-    ax.set_title(title, fontsize=11)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
-    ax.grid(ls='-.', lw=0.5)
+    ax.set_title(title, fontsize=fs_title, **title_kwargs)
+    ax.set_xlabel(xlabel, fontsize=fs_label)
+    ax.set_ylabel(ylabel, fontsize=fs_label)
+    if grid:
+        ax.grid(ls='-.', lw=0.5)
     if xscale:
         ax.set_xscale(xscale)
     if yscale:
@@ -566,60 +582,94 @@ def quick_plot(*y,
             labels = data_labels
 
     else:
-        labels = [None for i in range(len(y))]
+        legend_loc = None
+        labels     = [None for i in range(len(y))]
 
 
 
     ### Data plotting (empty data are not plotted)
+    if isinstance(ls, str):
+        ls = [ls]
+
+    if isinstance(lw, (int, float)):
+        lw = [lw]
+
+    if isinstance(lc, str) or lc is None:
+        lc = [lc]
+
+    if x is None:
+        x = [None for i in y]
+    elif len(x)==len(y) and all(isinstance(i, (tuple, list, np.ndarray)) for i in x):
+        pass
+    else:
+        x = [x for _ in range(len(y))]
+
+
     for j, data in enumerate(y):
 
+        if len(ls)!=len(y):
+            linestyle = ls[0]
+        else:
+            linestyle = ls[j]
+
+        if len(lw)!=len(y):
+            linewidth = lw[0]
+        else:
+            linewidth = lw[j]
+
+        if len(lc)!=len(y):
+            linecolor = lc[0]
+        else:
+            linecolor = lc[j]
+
         if isinstance(data, Trace):
-            if x is not None:
-                if all(isinstance(ele, (UTCDateTime, datetime.datetime, str)) for ele in x):
-                    xdata = [UTCDateTime(e).datetime for e in x]    # convert all to datetime.datetime objects
-                    xdata = mdates.date2num(x)                      # convert all to matplotlib times (wouldn't need to, but for later it is need as ax.get_xlim() retrieves matplotlib times!)
-                    ax.plot_date(x, data.data, '-', lw=lw, label=labels[j])
-                    #myFmt = mdates.DateFormatter()
-                    #ax.xaxis.set_major_formatter(myFmt)                # because we want dates in customised way, not matplotlib times
+            if x[j] is not None:
+                xdata = x[j]
+                if all(isinstance(ele, (UTCDateTime, datetime.datetime, str)) for ele in xdata):
+                    xdata = [UTCDateTime(e).datetime for e in xdata]    # convert all to datetime.datetime objects
+                    xdata = mdates.date2num(xdata)                      # convert all to matplotlib times (wouldn't need to, but for later it is need as ax.get_xlim() retrieves matplotlib times!)
+                    ax.plot_date(xdata, data.data, ls=linestyle, lw=linewidth, c=linecolor, label=labels[j])
+                    myFmt = mdates.DateFormatter(date_format)
+                    ax.xaxis.set_major_formatter(myFmt)                # because we want dates in customised way, not matplotlib times
                 else:   # normal array, relative times, matlab times, or POSIX timestamps
-                    ax.plot(xdata, data, lw=lw, label=labels[j])        
+                    ax.plot(xdata, data, ls=linestyle, lw=linewidth, c=linecolor, label=labels[j])        
             else:
                 xdata = data.times(type="matplotlib")
-                ax.plot_date(xdata, data.data, '-', lw=lw, label=labels[j])
-                #myFmt = mdates.DateFormatter('%Y-%m-%d %H:%M:%S')
-                #ax.xaxis.set_major_formatter(myFmt)
+                ax.plot_date(xdata, data.data, ls=linestyle, marker=None, lw=linewidth, c=linecolor, label=labels[j])
+                myFmt = mdates.DateFormatter(date_format)
+                ax.xaxis.set_major_formatter(myFmt)
 
         elif isinstance(data, (Stream)):
-            print(u'Using plot function of %s object and then return.' % type(data))
-            print(u'No further variables passed.')
+            print(u'WARNING: Using plot() method of %s object and then return.' % type(data))
+            plt.close()
             data.plot()     # use Stream, respectively, object's plot function
             return
 
         else:
-            if x is not None:
-                if all(isinstance(ele, (UTCDateTime, datetime.datetime, str)) for ele in x):
-                    xdata = [UTCDateTime(e).datetime for e in x]    # convert all to datetime.datetime objects
-                    #xdata = mdates.date2num(xdata)                     # convert all to matplotlib times (wouldn't need to, but for later it is need as ax.get_xlim() retrieves matplotlib times!)
-                    #myFmt = mdates.DateFormatter('%Y-%m-%d %H:%M:%S')
-                    ax.plot(xdata, data, '-', lw=lw, label=labels[j])
-                    #ax.xaxis.set_major_formatter(myFmt)                # because we want dates in customised way, not matplotlib times
+            if x[j] is not None:
+                xdata = x[j]
+                if all(isinstance(ele, (UTCDateTime, datetime.datetime, str)) for ele in xdata):
+                    xdata = [UTCDateTime(e).datetime for e in xdata]    # convert all to datetime.datetime objects
+                    myFmt = mdates.DateFormatter(date_format)
+                    ax.plot(xdata, data, ls=linestyle, lw=linewidth, c=linecolor, label=labels[j])
+                    ax.xaxis.set_major_formatter(myFmt)                # because we want dates in customised way, not matplotlib times
                 else:   # normal array, relative times, matlab times, or POSIX timestamps
-                    ax.plot(x, data, lw=lw, label=labels[j])
+                    ax.plot(xdata, data, ls=linestyle, lw=linewidth, c=linecolor, label=labels[j])
             else:
                 xdata = np.arange(len(data))
-                ax.plot(xdata, data, lw=lw, label=labels[j])
+                ax.plot(xdata, data, ls=linestyle, lw=linewidth, c=linecolor, label=labels[j])
 
 
 
     ### Limits of x- and y-axis
-    if xlim is not None:
+    if xlim is not None and not all(x is None for x in xlim):
         if all(isinstance(ele, (UTCDateTime, datetime.datetime, str)) for ele in xlim):
             xlim = [UTCDateTime(e).datetime for e in xlim]
             xlim = [mdates.date2num(e) for e in xlim]
         ax.set_xlim( xlim )
     
 
-    if ylim is not None:
+    if ylim is not None and not all(y is None for y in ylim):
         ax.set_ylim( ylim )
     else:           # make sure ylim is according to newly set xlim
         y_mins = []
@@ -627,28 +677,36 @@ def quick_plot(*y,
         for line in ax.lines:
             x = line.get_xdata()
             y = line.get_ydata()
-            i = np.where( (x >= ax.get_xlim()[0]) & (x <= ax.get_xlim()[1]) )[0]          # all indexes of y_data according to xlim
-            try:                                                        # e.g. if one of the `y` is empty
-                line_min = y[i].min()                                   # get minimum y within all data according to xlim
-                line_max = y[i].max()                                   # get maximum y within all data according to xlim
+            try:                                                                    # e.g. if one of the `y` is empty
+                i = np.where( (x >= ax.get_xlim()[0]) & (x <= ax.get_xlim()[1]) )[0]    # all indexes of y_data according to xlim
+                line_min = np.nanmin(y[i])                                          # get minimum y within all data according to xlim
+                line_max = np.nanmax(y[i])                                          # get maximum y within all data according to xlim
                 y_mins.append(line_min)
                 y_maxs.append(line_max)
-            except ValueError:
+            except:
                 continue
-    
-        y_min = min([y for y in y_mins if y is not None and not np.isnan(y)])
-        y_max = max([y for y in y_maxs if y is not None and not np.isnan(y)])
-        ylim = [y_min-0.025*np.abs(y_max-y_min), y_max+0.025*np.abs(y_max-y_min)] # give 2.5% margin that works both for pos. & neg. values 
-        ax.set_ylim( ylim )     
-    xlim    = ax.get_xlim()
-    ylim    = ax.get_ylim()
+
+        try:
+            y_min = np.nanmin(y_mins)
+            y_max = np.nanmax(y_maxs)
+            ylim = [y_min-0.025*np.abs(y_max-y_min), y_max+0.025*np.abs(y_max-y_min)] # give 2.5% margin that works both for pos. & neg. values 
+            ax.set_ylim( ylim )
+        except:
+            pass
+    xlim = ax.get_xlim()
+    ylim = ax.get_ylim()
 
     
 
     ### Vertical lines for data indications
-    colours = ['k', 'grey', 'lightgrey', 'red', 'green']
-    if verts is not None:
-                                                        # make list of lists so fo-loops work
+    if isinstance(vertsc, str):
+        colours = [vertsc]
+    elif vertsc is None:
+        colours = ['k']
+    else:
+        colours = vertsc
+    
+    if verts is not None: 
 
         for k, vert in enumerate(verts):
             colour_index = k % len(colours)
@@ -679,7 +737,13 @@ def quick_plot(*y,
 
 
     ### Horinzontal lines for data indications
-    colours = ['deepskyblue','darkorange','olivedrab', 'indianred', 'orchid', 'red', 'sienna']
+    if isinstance(horisc, str):
+        colours = [horisc]
+    elif horisc is None:
+        colours = ['k']
+    else:
+        colours = horisc
+
     if horis is not None:
                                                           # make list of lists so fo-loops work
         for k, hori in enumerate(horis):
@@ -698,7 +762,11 @@ def quick_plot(*y,
 
 
     ### Saving & showing ..
-    ax.legend(loc=legend_loc, prop={'size': 8})
+    if legend_loc is not None:
+        handles, labels = ax.get_legend_handles_labels()
+        by_label = dict(zip(labels, handles))
+        ax.legend(by_label.values(), by_label.keys(), loc=legend_loc, prop={'size': fs_legend})
+
     if axis:
         return ax
 
@@ -713,7 +781,7 @@ def quick_plot(*y,
     if not keep_open:
         plt.close()
 
-
+        
 #####  _ _ N A M E _ _ = = " _ _ M A I N _ _ "  #####
 if __name__ == "__main__":
     pass

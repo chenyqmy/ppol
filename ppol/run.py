@@ -656,7 +656,8 @@ def ppol_eval(config_file, ppol_results_file_all):
     print(u'CALCULATED STATISTIC AND ADDED SUMMARY TO RESULTS FILE. HERE (SOME OF) THE RETAINED MEASUREMENTS:')
     with pd.option_context("display.max_rows", 30):
         # implement that one the chosen condition columns will be displayed
-        if len(conditions.keys()) != 0 :
+        print(type(conditions))
+        if conditions is not None and len(conditions.keys()) != 0 :
             columns = ['#USED', 'EVE_TIME', 'EVE_MAG', 'EVE_BAZ', 'BAZ_2D', 'ORI_2D']
             for condition in conditions.keys():
                 try:
