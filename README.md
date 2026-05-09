@@ -7,3 +7,5 @@ It also works for terrestrial seismometers.
 
 Installation guide and full documentation can be found at:  
 https://ppol.readthedocs.io/en/latest/
+
+This repository is a modified version of https://gitlab.com/johnrobertscholz/ppol.
