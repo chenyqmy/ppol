@@ -298,6 +298,14 @@ class _Arrow3D(FancyArrowPatch):
         xs, ys, zs = proj3d.proj_transform(xs3d, ys3d, zs3d, renderer.M)
         self.set_positions((xs[0],ys[0]),(xs[1],ys[1]))
         FancyArrowPatch.draw(self, renderer)
+
+    def do_3d_projection(self, renderer=None):
+        xs3d, ys3d, zs3d = self._verts3d
+        if renderer is not None:
+            xs, ys, zs = proj3d.proj_transform(xs3d, ys3d, zs3d, renderer.M)
+            self.set_positions((xs[0], ys[0]), (xs[1], ys[1]))
+            return np.min(zs)
+        return np.min(zs3d)
 def _station_orientation_plot(parameters, station='', outfile=None, show=True):
 
     """
@@ -318,7 +326,9 @@ def _station_orientation_plot(parameters, station='', outfile=None, show=True):
 
         # variables
         x_linspace     = np.linspace(0, 360, 361)
-        y_fit          = fit_function1(x_linspace*np.pi/180, *fits)
+        has_fit        = np.all(np.isfinite(fits)) and np.all(np.isfinite(fits_err))
+        has_average    = np.isfinite(average) and np.isfinite(average_err)
+        y_fit          = fit_function1(x_linspace*np.pi/180, *fits) if has_fit else np.full_like(x_linspace, np.nan)
         index_correct  = np.where((y_fit>=0) & (y_fit< 360))[0]
         index_ncorrect = np.where((y_fit< 0) | (y_fit>=360))[0]
 
@@ -331,31 +341,35 @@ def _station_orientation_plot(parameters, station='', outfile=None, show=True):
 
 
         # shadow average error regions - making sure that above 360° and below 0° plots are correct
-        if fits[0]+fits_err[0]>=360:
-            ax.fill_between(x_linspace, 0,                         (fits[0]+fits_err[0])%360, facecolor='orange', alpha=0.2)
-            ax.fill_between(x_linspace, fits[0]-fits_err[0],       360,                       facecolor='orange', alpha=0.2)
-        elif fits[0]-fits_err[0]<0:
-            ax.fill_between(x_linspace, 0,                         fits[0]+fits_err[0],       facecolor='orange', alpha=0.2)        
-            ax.fill_between(x_linspace, (fits[0]-fits_err[0])%360, 360,                       facecolor='orange', alpha=0.2)
-        else:
-            ax.fill_between(x_linspace, fits[0]-fits_err[0],       fits[0]+fits_err[0],       facecolor='orange', alpha=0.2)
+        if has_fit:
+            if fits[0]+fits_err[0]>=360:
+                ax.fill_between(x_linspace, 0,                         (fits[0]+fits_err[0])%360, facecolor='orange', alpha=0.2)
+                ax.fill_between(x_linspace, fits[0]-fits_err[0],       360,                       facecolor='orange', alpha=0.2)
+            elif fits[0]-fits_err[0]<0:
+                ax.fill_between(x_linspace, 0,                         fits[0]+fits_err[0],       facecolor='orange', alpha=0.2)        
+                ax.fill_between(x_linspace, (fits[0]-fits_err[0])%360, 360,                       facecolor='orange', alpha=0.2)
+            else:
+                ax.fill_between(x_linspace, fits[0]-fits_err[0],       fits[0]+fits_err[0],       facecolor='orange', alpha=0.2)
 
-        if average+average_err>=360:
-            ax.fill_between(x_linspace, 0,                         (average+average_err)%360, facecolor='seagreen', alpha=0.2)
-            ax.fill_between(x_linspace, average-average_err,       360,                       facecolor='seagreen', alpha=0.2)
-        elif average-average_err<0:
-            ax.fill_between(x_linspace, 0,                         average+average_err,       facecolor='seagreen', alpha=0.2)      
-            ax.fill_between(x_linspace, (average-average_err)%360, 360,                       facecolor='seagreen', alpha=0.2)
-        else:
-            ax.fill_between(x_linspace, average-average_err,       average+average_err,       facecolor='seagreen', alpha=0.2)
+        if has_average:
+            if average+average_err>=360:
+                ax.fill_between(x_linspace, 0,                         (average+average_err)%360, facecolor='seagreen', alpha=0.2)
+                ax.fill_between(x_linspace, average-average_err,       360,                       facecolor='seagreen', alpha=0.2)
+            elif average-average_err<0:
+                ax.fill_between(x_linspace, 0,                         average+average_err,       facecolor='seagreen', alpha=0.2)      
+                ax.fill_between(x_linspace, (average-average_err)%360, 360,                       facecolor='seagreen', alpha=0.2)
+            else:
+                ax.fill_between(x_linspace, average-average_err,       average+average_err,       facecolor='seagreen', alpha=0.2)
         
 
         # plot average result
-        ax.plot([0,360], [average, average], ls='-', c='seagreen', label=r'%s=(%5.1f$\pm$%4.1f)$^{\circ}$, n=%s' % (title, average, average_err, n))
+        if has_average:
+            ax.plot([0,360], [average, average], ls='-', c='seagreen', label=r'%s=(%5.1f$\pm$%4.1f)$^{\circ}$, n=%s' % (title, average, average_err, n))
 
 
         # plot Ppol results
-        ax.plot([0,360], [fits[0], fits[0]], ls='-', c='orange',   label=r'%s=(%5.1f$\pm$%4.1f)$^{\circ}$, n=%s' % ('Ppol-fit: A1', fits[0], fits_err[0], n))
+        if has_fit:
+            ax.plot([0,360], [fits[0], fits[0]], ls='-', c='orange',   label=r'%s=(%5.1f$\pm$%4.1f)$^{\circ}$, n=%s' % ('Ppol-fit: A1', fits[0], fits_err[0], n))
 
 
         ## plot individual measurements + their errors 
@@ -369,13 +383,14 @@ def _station_orientation_plot(parameters, station='', outfile=None, show=True):
         
         
         # ppol fit function - making sure that above 360° and below 0° plots are correct
-        for n, array in enumerate(split_into_connecting_parts(index_correct)):
-            if n==0:
-                ax.plot(x_linspace[array], (fit_function1(x_linspace[array]*np.pi/180, *fits)), ls='--',  c='orange', label=r'orient($\Theta$)=A1+A2 sin($\Theta$)+A3 cos($\Theta$)+A4 sin(2$\Theta$)+A5 cos(2$\Theta$)')
-            else:
-                ax.plot(x_linspace[array], (fit_function1(x_linspace[array]*np.pi/180, *fits)), ls='--',  c='orange')
-        for array in split_into_connecting_parts(index_ncorrect):
-            ax.plot(x_linspace[array], (fit_function1(x_linspace[array]*np.pi/180, *fits))%360, ls='--',  c='orange')
+        if has_fit:
+            for n, array in enumerate(split_into_connecting_parts(index_correct)):
+                if n==0:
+                    ax.plot(x_linspace[array], (fit_function1(x_linspace[array]*np.pi/180, *fits)), ls='--',  c='orange', label=r'orient($\Theta$)=A1+A2 sin($\Theta$)+A3 cos($\Theta$)+A4 sin(2$\Theta$)+A5 cos(2$\Theta$)')
+                else:
+                    ax.plot(x_linspace[array], (fit_function1(x_linspace[array]*np.pi/180, *fits)), ls='--',  c='orange')
+            for array in split_into_connecting_parts(index_ncorrect):
+                ax.plot(x_linspace[array], (fit_function1(x_linspace[array]*np.pi/180, *fits))%360, ls='--',  c='orange')
 
 
         # order legend
